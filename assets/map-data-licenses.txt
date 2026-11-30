@@ -41,6 +41,10 @@ https://github.com/BarbarossaWang/cn-atlas
 澳門分區向量資料採 Open Data Commons Open Database License 1.0；資料見 member-shapes.js，幾何可依名稱擷取。
 https://opendatacommons.org/licenses/odbl/1-0/
 
+扎魯比諾港定位：GeoNames，CC BY 4.0。
+https://www.geonames.org/9847991
+https://creativecommons.org/licenses/by/4.0/
+
 底圖授權原文
 
 Coasts and hydrography: Natural Earth, public domain.
