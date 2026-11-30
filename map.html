@@ -3,52 +3,133 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1c3f34">
-<meta name="description" content="2033 年中華民國架空世界觀全境行政地圖。比較八個構成國、改組省域、陪都與離島，切換區域和圖層，按地名追溯設定章節。">
-<title>聯邦全境行政圖｜中華民國世界觀圖誌</title>
+<meta name="theme-color" content="#173e35">
+<meta name="description" content="探索 2033 年架空世界的國家、聯邦構成國、改組省域與離島。在行政設定圖和 OpenStreetMap 街道底圖之間切換，透過地名追溯設定章節。">
+<title>世界與聯邦行政地圖｜中華民國世界觀圖誌</title>
 <link rel="icon" href="./assets/compass.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/styles.css?v=d77af93585">
-<link rel="stylesheet" href="./assets/full-map.css?v=81df7a307c">
+<link rel="stylesheet" href="./assets/styles.css?v=e1462802e9">
+<link rel="stylesheet" href="./assets/full-map.css?v=eec362a876">
 <script defer src="./assets/atlas-geography.js?v=91196f4fd1"></script>
-<script defer src="./assets/province-shapes.js?v=10addc21e8"></script>
-<script defer src="./assets/member-shapes.js?v=9c70d7b11d"></script>
+<script defer src="./assets/province-shapes.js?v=c574f153a4"></script>
+<script defer src="./assets/member-shapes.js?v=7f1a827a83"></script>
+<script defer src="./assets/northeast-boundaries.js?v=02c3c47f6a"></script>
 <script defer src="./assets/province-register.js?v=f171c01c44"></script>
 <script defer src="./assets/territory-register.js?v=c3feebca61"></script>
-<script defer src="./assets/full-map.js?v=faccc2a55c"></script>
-<script defer src="./assets/map-export.js?v=103ab59a2e"></script>
+<script defer src="./assets/world-boundaries.js?v=aadfb3c27e"></script>
+<script defer src="./assets/world-countries.js?v=a583d83418"></script>
+<script defer src="./assets/member-detail.js?v=1985783efa"></script>
+<script defer src="./assets/county-detail.js?v=cc05a9cd96"></script>
+<script defer src="./assets/inland-detail.js?v=ccc964857b"></script>
+<script defer src="./assets/member-borders.js?v=875ef7290f"></script>
+<script defer src="./assets/world-map.js?v=a60e5ca9bc"></script>
+<script defer src="./assets/map-export.js?v=a558220b25"></script>
 </head>
 <body class="atlas-map-page">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="ico-download" viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+  <symbol id="ico-export" viewBox="0 0 24 24"><path d="M13 4h7v7m0-7-9 9M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+  <symbol id="ico-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="ico-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="ico-homeview" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+  <symbol id="ico-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="ico-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+  <symbol id="ico-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></symbol>
+  <symbol id="ico-note" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM9 8h4m-4 4h6m-6 4h6"/></symbol>
+</svg>
 <a class="skip-link" href="#map-workspace">跳至地圖</a>
-<header class="masthead"><div class="head-inner">
-<a class="brand" href="./index.html#overview"><img width="38" height="38" src="./assets/compass.svg" alt="">世界觀圖誌</a>
-<nav class="map-nav" aria-label="圖誌導覽"><a href="./index.html#overview">圖誌總覽</a><a href="./map.html" aria-current="page">全境地圖</a><a href="./index.html#chapters">設定章節</a><a href="./index.html#members">構成國</a></nav>
-</div></header>
-<main class="atlas-sheet">
-<div class="map-page-heading"><div><div class="map-kicker"><span>2033 年</span><b>／</b> 第 114 輪設定</div><h1>聯邦全境行政圖</h1><p>點選圖上的省域或地名，查看歸屬、治所與原稿節號。放大後可辨認都會區、沿海島嶼與待定地帶。</p></div>
-<a class="download-map" href="./downloads/federal-atlas.pdf?v=ceeaff5506" download="中華民國世界觀_全境行政圖_A3.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下載 A3 全圖 <small>PDF</small></a></div>
-<section class="map-console" aria-label="互動行政地圖">
-<div class="map-toolbar"><span>快速定位</span><div id="map-presets" role="group" aria-label="區域視圖"></div><button id="map-wide" type="button" aria-pressed="false">展開地圖</button></div>
-<div class="atlas-layout">
-<div class="canvas-column" id="map-workspace" tabindex="-1">
-  <div class="canvas-box"><svg id="map-canvas" tabindex="0" aria-label="中華民國全境行政地圖，可用方向鍵平移、加減鍵縮放"></svg>
-    <div class="map-tools" aria-label="地圖操作"><button type="button" data-map-action="zoom-in" title="放大" aria-label="放大地圖">＋</button><button type="button" data-map-action="zoom-out" title="縮小" aria-label="縮小地圖">−</button><button type="button" data-map-action="reset" title="回到全境" aria-label="重設為全境視圖"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="2"/></svg></button></div>
+<header class="masthead">
+  <div class="head-inner">
+    <a class="brand" href="./index.html#overview"><img width="37" height="37" src="./assets/compass.svg" alt="">世界觀圖誌</a>
+    <nav class="map-nav" aria-label="圖誌導覽"><a href="./index.html#overview">圖誌總覽</a><a href="./map.html" aria-current="page">全境地圖</a><a href="./index.html#chapters">設定章節</a><a href="./index.html#members">構成國</a></nav>
   </div>
-  <div class="map-foot"><span id="map-status" role="status">正在展開地圖…</span><span id="map-scale"></span><button id="export-svg" type="button">下載目前視圖 SVG ↓</button></div>
-  <div class="map-key"><h2>圖例</h2><div id="map-legend"></div></div>
-  <div class="source-line">底圖與行政界經架空改繪　·　澳門分區 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 貢獻者</a>　·　<a href="./assets/map-data-licenses.txt">全部來源與授權</a></div>
-  <details class="draw-notes"><summary>讀圖方法與界線精度</summary>
-    <p>構成國以顏色區分。放大行政區或開啟省域圖層，可查看設定稿列出的改隸關係。現實海岸與地理資料提供位置參照，臺灣平地擴張、舟山併島等架空地貌另依設定說明。</p>
-    <p>省域色塊表示概略管轄範圍。南京周邊有拆分到縣、區甚至半縣的安排，當塗南部、含山等地仍待裁定。哈桑的測距節點、藏南與蔥嶺的面積也不足以畫出完整勘界線。居民或城鎮的歸屬請以該地條目與原稿為準。</p>
-    <p><a href="./index.html#chapter/3">行政區劃 §3</a>　<a href="./index.html#chapter/4">省級改組 §4</a>　<a href="./index.html#chapter/5">領土狀態 §5</a>　<a href="./index.html#chapter/13">臺灣 §13</a></p>
-    <div id="map-credits"></div><a href="./assets/map-data-licenses.txt">底圖來源、署名與授權條款</a>
+</header>
+<main class="atlas-sheet">
+  <div class="map-page-heading">
+    <div class="map-heading-copy">
+      <div class="map-edition"><span>2033 年</span><i></i><span>第 114 輪設定</span></div>
+      <h1>世界與聯邦行政地圖</h1>
+    </div>
+    <div class="heading-actions">
+      <button id="export-svg" type="button" class="map-action"><svg class="icon" aria-hidden="true"><use href="#ico-export"/></svg>匯出目前視圖 <span>SVG</span></button>
+      <a class="map-action primary download-map" href="./downloads/federal-atlas.pdf?v=2d542f1dfe" download="中華民國世界觀_世界與聯邦行政圖集_A3.pdf"><svg class="icon" aria-hidden="true"><use href="#ico-download"/></svg>下載 A3 圖集 <span>PDF</span></a>
+    </div>
+  </div>
+
+  <section class="map-console" aria-label="互動世界與聯邦行政地圖">
+    <div class="map-toolbar">
+      <span class="toolbar-label"><svg class="icon" aria-hidden="true"><use href="#ico-pin"/></svg>快速定位</span>
+      <div id="map-presets" role="group" aria-label="區域視圖"></div>
+      <a href="#map-search" class="mobile-search-jump" aria-label="跳至地名搜尋"><svg class="icon" aria-hidden="true"><use href="#ico-find"/></svg></a>
+      <button id="map-wide" class="wide-button" type="button" aria-pressed="false">展開地圖</button>
+    </div>
+
+    <div class="atlas-layout">
+      <div class="canvas-column" id="map-workspace" tabindex="-1">
+        <div class="canvas-box">
+          <svg id="map-canvas" tabindex="0" aria-label="世界與聯邦互動地圖，可使用方向鍵平移與加減鍵縮放"></svg>
+          <div id="map-basemap" class="basemap-switch" role="group" aria-label="切換底圖">
+            <button type="button" data-basemap="atlas" aria-pressed="true">設定圖</button><button type="button" data-basemap="osm" aria-pressed="false">街道底圖</button>
+          </div>
+          <div class="map-navigation">
+            <div class="north-arrow" aria-label="上方為北"><b aria-hidden="true">N</b><i aria-hidden="true"></i></div>
+            <div class="map-tools" role="group" aria-label="地圖操作">
+              <button type="button" data-map-action="zoom-in" title="放大" aria-label="放大地圖">＋</button>
+              <button type="button" data-map-action="zoom-out" title="縮小" aria-label="縮小地圖">−</button>
+              <button type="button" data-map-action="reset" title="回到聯邦全境" aria-label="重設為聯邦全境視圖"><svg class="icon" aria-hidden="true"><use href="#ico-homeview"/></svg></button>
+            </div>
+          </div>
+          <div class="canvas-baseline">
+            <div id="map-scale" aria-label="依視圖中央緯度換算的比例尺"></div>
+            <div class="tile-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></div>
+          </div>
+          <p id="map-tiles-status" role="status" hidden></p>
+        </div>
+
+        <div class="map-meta">
+          <div id="map-status" role="status">正在載入地圖…</div>
+          <div class="projection-name"><abbr title="Web Mercator 投影">EPSG:3857</abbr></div>
+        </div>
+        <div class="map-key"><h2>構成國圖例</h2><div id="map-legend" aria-label="構成國色票"></div></div>
+        <div id="map-symbol-key" class="map-symbol-key" aria-label="圖面符號">
+          <span><i class="key-polity"></i>國家</span><span><i class="key-historical"></i>歷史與地理參照</span><span><i class="key-local"></i>縣鄉參照界</span>
+          <span><i class="key-capital"></i>首都與陪都</span><span><i class="key-island"></i>離島</span><span><i class="key-pending"></i>待定</span>
+        </div>
+      </div>
+
+      <aside class="map-sidebar" aria-label="地名與圖層">
+        <section class="map-aside-card map-register">
+          <h2><label for="map-search">地名搜尋</label></h2>
+          <div class="search-field"><svg class="icon" aria-hidden="true"><use href="#ico-find"/></svg><input id="map-search" type="search" autocomplete="off" placeholder="搜尋國家、省區或城市"></div>
+          <div id="map-list" aria-label="地名清單"></div>
+        </section>
+        <details class="side-disclosure">
+          <summary><svg class="icon" aria-hidden="true"><use href="#ico-pin"/></svg>依行政層級瀏覽</summary>
+          <div id="admin-directory" aria-label="行政區定位"></div>
+        </details>
+        <details class="side-disclosure countries-disclosure">
+          <summary><svg class="icon" aria-hidden="true"><use href="#ico-globe"/></svg>設定提及的國家</summary>
+          <div id="map-countries" tabindex="-1" aria-label="國家名錄"></div>
+        </details>
+        <section class="map-aside-card selection"><h2><svg class="icon" aria-hidden="true"><use href="#ico-pin"/></svg>地點資料</h2><div id="map-info" aria-live="polite"></div></section>
+        <details class="side-disclosure layers-disclosure" open>
+          <summary><svg class="icon" aria-hidden="true"><use href="#ico-layers"/></svg>顯示圖層</summary><div id="map-layers"></div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <details class="draw-notes">
+    <summary><svg class="icon" aria-hidden="true"><use href="#ico-note"/></svg>讀圖方法、界線精度與來源</summary>
+    <div class="notes-grid">
+      <div><h2>設定圖與街道底圖</h2><p>設定圖顯示故事開篇時的行政歸屬。街道底圖提供現實道路、聚落、海岸與地名的位置參照。比例尺隨縮放與視圖中央的緯度換算。</p>
+        <p>圖中的細實線沿用現實行政界。短虛線標示依聚落、歷史地圖或設定重建的概略界；點劃線標示已知片段。紫色長短線標示仍待裁定的界線。</p></div>
+      <div><h2>回查設定章節</h2><p>南京周邊的分縣、哈桑條約、藏南與蔥嶺的細界，以及臺灣和舟山擴張後的海岸，可從對應地名查閱原稿依據。</p>
+        <div class="note-links"><a href="./index.html#chapter/3">行政區劃 §3</a><a href="./index.html#chapter/4">省級改組 §4</a><a href="./index.html#chapter/5">領土狀態 §5</a><a href="./index.html#chapter/13">臺灣 §13</a></div></div>
+    </div>
+    <div id="map-credits"></div><a class="license-link" href="./assets/map-data-licenses.txt?v=6f08b80156">完整來源與授權條款 ↗</a>
   </details>
-</div>
-<aside class="map-sidebar" aria-label="地點與圖層">
-<section class="map-aside-card selection"><h2>地點資料</h2><div id="map-info"></div></section>
-<section class="map-aside-card"><h2>顯示圖層</h2><div id="map-layers"></div></section>
-<section class="map-aside-card map-register"><h2><label for="map-search">地名索引</label></h2><input id="map-search" type="search" autocomplete="off" placeholder="搜尋省名、城市或離島"><div id="map-list" aria-label="地名清單"></div></section>
-</aside></div></section>
-<noscript><p>互動地圖需開啟 JavaScript。亦可直接下載本頁的 A3 全圖。</p></noscript>
-</main><footer class="site-footer"><div><span class="footer-brand">世界觀圖誌</span><span>2033 年開篇設定 · Ver. 4</span></div><a href="./index.html#chapters">查閱設定章節 →</a></footer>
+  <noscript><p>互動地圖需開啟 JavaScript，亦可使用頁首的 A3 圖集。</p></noscript>
+</main>
+<footer class="site-footer"><div><span class="footer-brand">世界觀圖誌</span><span>2033 年開篇設定 · Ver. 4</span></div><a href="./index.html#chapters">查閱設定章節 →</a></footer>
 </body>
 </html>

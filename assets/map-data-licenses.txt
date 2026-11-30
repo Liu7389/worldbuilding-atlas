@@ -1,9 +1,31 @@
-聯邦全境行政圖｜地理資料來源與授權
+世界與聯邦行政地圖｜地理資料來源與授權
 
 依《中華民國世界觀設定》Ver. 4 第 114 輪重劃。地形、海岸、河湖及地方行政界經合併、裁分或簡化。架空地名、行政歸屬及待定界線由設定稿決定。
 
 Natural Earth · 1:50m 地理底圖（公有領域）
 https://www.naturalearthdata.com/about/terms-of-use/
+
+世界各國及爭議地區使用 Natural Earth 1:50m、1:10m 的公有領域向量，依 2033 年小說設定重新分合。EPSG:3857 用於顯示；距離比例尺依畫面中線緯度計算。
+https://www.naturalearthdata.com/
+
+梵蒂岡國界及相接的義大利內飛地，採用 geoBoundaries 的 2017 年公有領域幾何（VAT-ADM0-52476719）。
+https://www.geoboundaries.org/api/current/gbOpen/VAT/ADM0/
+
+OpenStreetMap 街道圖 © OpenStreetMap contributors。現實道路、地名、行政界與海岸供定位；本圖的架空行政歸屬另依小說設定。瀏覽器連線取用標準圖磚，向量圖集與 SVG 使用本地地理圖層。
+https://www.openstreetmap.org/copyright
+https://operations.osmfoundation.org/policies/tiles/
+
+臺灣鄉鎮市區與村里參照線：內政部國土測繪中心，政府資料開放授權條款第 1 版。jason2506/Taiwan.TopoJSON 將鄉鎮市區、村里界分別以 200、100 公尺間距概化；本圖重建雙和、基隆六區改隸、新設臺灣區及宜蘭聚落參照。現實村界並非所有架空新轄區的完整界線。
+https://data.gov.tw/dataset/7441
+https://data.gov.tw/dataset/7438
+https://data.gov.tw/license
+https://github.com/jason2506/Taiwan.TopoJSON
+
+蒙古蘇木及首都區引自蒙古國統計局、UN OCHA 的 COD-AB（CC BY-IGO 3.0）。依 mongolmaps 轉檔並對應架空名稱。烏蘭巴托里界使用 Tuvshin-Level/khoroo-map（0BSD）經校合的非官方資料。原稿未逐旗列明重劃的旗界，蘇木界按現實地理參照。
+https://data.humdata.org/dataset/cod-ab-mng
+https://creativecommons.org/licenses/by/3.0/igo/
+https://github.com/Tuvshin-Level/khoroo-map
+https://github.com/temuulene/mongolmaps
 
 cn-atlas · 2023 地級區底圖（ISC）
 https://github.com/BarbarossaWang/cn-atlas
@@ -19,6 +41,10 @@ https://github.com/AshKyd/geojson-regions
 
 香港十八區：資料及知識產權屬香港特別行政區政府民政事務總署，來源 DATA.GOV.HK。經裁分及簡化。
 https://data.gov.hk/tc-data/dataset/hk-had-json1-hong-kong-administrative-boundaries
+
+香港陸地及島嶼海岸 © OpenStreetMap contributors（ODbL 1.0），Benjamin / hk_osm_map 整理。十八區面依政府界線及上述海岸裁切。香港及澳門衍生向量可從 member-detail.js 的 Coastal polygons 段取用，遵循相同 ODbL 1.0 授權。
+https://github.com/bmkor/hk_osm_map
+https://www.openstreetmap.org/copyright
 
 澳門八個分區的幾何 © OpenStreetMap contributors，自此圖集取出或再用的澳門分區幾何同採 ODbL 1.0。
 https://www.openstreetmap.org/copyright
@@ -46,6 +72,43 @@ https://www.geonames.org/9847991
 https://creativecommons.org/licenses/by/4.0/
 
 底圖授權原文
+
+本土及西部、東北縣級界線另使用程睿等製作的 CTAmap v1.30（2021 年底圖）與 Tudigong 的資料轉檔，以設定指定之 2018 年行政名冊核對縣名。部分統計開發區和法定行政區單獨註記。縣區名稱對照另參考 modood 的 Administrative-divisions-of-China。
+https://doi.org/10.1117/12.3059430
+https://github.com/thebamboogrove/tudigong
+https://github.com/modood/Administrative-divisions-of-China
+https://github.com/modood/Administrative-divisions-of-China/blob/31aaa3c31dc767a01f8f5e724c795f02f4540437/dist/areas.csv
+https://github.com/thebamboogrove/tudigong/tree/main/src/boundaries
+
+東北八省參照行政院大陸委員會《大陸用語檢索手冊》附錄二（頁 370–372）的省縣對照與 1947 年省區方案，依原稿拆出長春、大連、旅順三市；跨越舊省仍待定的縣保留構成國底色。
+https://ws.mac.gov.tw/001/Upload/OldFile/public/Attachment/96211148565.pdf
+https://edata.nlpi.edu.tw/CNH/event/event.aspx?ID=0000492
+
+長春與拉薩部分法定市轄區再依 2017 年圖資分回統計開發區。標有 ODbL 的十筆衍生向量可於 inland-detail.js 依地物識別碼取用，同採 ODbL 1.0。地理邊界 © OpenStreetMap contributors、Lee Beryman、geoBoundaries。
+https://www.geoboundaries.org/api/current/gbOpen/CHN/ADM3/
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Tudigong, MIT License
+Copyright (c) 2025
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 Coasts and hydrography: Natural Earth, public domain.
 Offshore islands: g0v/twgeojson (CC0).
