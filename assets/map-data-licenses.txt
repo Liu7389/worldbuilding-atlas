@@ -1,5 +1,14 @@
 世界與聯邦行政地圖｜地理資料來源與授權
 
+大韓民國一級行政區（§0.1.2、§12.4、§12.7.4）
+南部 17 區採韓國統計廳（Statistics Korea, KOSTAT）2018 年普查行政界線，由 southkorea-maps 轉為 TopoJSON。來源註明可分享、改作（Free to share or remix）。圖集對共用邊界一併簡化，保留世宗、濟州及鬱陵島。獨島依 §12.5 另列韓日共管，未計入慶尚北道。
+https://github.com/southkorea/southkorea-maps/blob/master/kostat/2018/json/skorea-provinces-2018-topo.json
+https://github.com/southkorea/southkorea-maps#license
+北部 13 區採 © OpenStreetMap contributors 的陸域行政界線，經 Overture Maps、Catalogue of Life 整理。本次使用 2026 年 12 月查閱的資料快照 b8509399。圖集裁去鄰區重疊、接合共用邊，並依最長共邊補齊不同精度簡化留下的細縫。座標取至小數點後五位，另加繁體中文地名及說明。整合後的韓國行政區向量圖層以 ODbL 1.0 釋出，可從 korea-admin.js 的 AtlasKoreaAdmin.features 逐區取得完整閉合環，並由北部各區 sourceUrl 對照 OSM relation。圖面反映參照海岸，新增陸域及統一後各道、市的精確轄界待原稿定案。
+https://github.com/CatalogueOfLife/col-gazetteers/tree/b8509399085a9ac298bae20d3745df21eed3873d/iso
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
 依《中華民國世界觀設定》Ver. 4 第 114 輪重劃。地形、海岸、河湖及地方行政界經合併、裁分或簡化。架空地名、行政歸屬及待定界線由設定稿決定。
 
 Natural Earth · 1:50m 地理底圖（公有領域）

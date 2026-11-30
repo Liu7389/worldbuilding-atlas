@@ -14,6 +14,11 @@
     return n;
   }
   const draw = (tag, attrs, parent, content) => node(tag, attrs, parent, content, true);
+  // Keep input coordinates fixed while the compositor moves the rendered map underneath.
+  const viewport = node("div",{class:"map-viewport"});
+  const motionPlane = node("div",{class:"map-motion-plane"},viewport);
+  svg.before(viewport);
+  motionPlane.append(svg);
   const geo = window.AtlasGeography || {};
   const globe = window.AtlasWorldBoundaries || {};
   const canon = window.AtlasCountryRegister || {};
@@ -24,13 +29,13 @@
     const q=String(record.quality || "");
     if(/待定|待裁|未定/.test(q+" "+(record.parent||"")))
       return {line:"#8c6481",dash:"7 3 1 3",width:detail?1:1.45,tint:"#e4cadb"};
-    if(/聚落|歷史|測繪前|示意|粗略/.test(q))
+    if(/聚落|歷史|測繪前|示意|粗略|地州分界參照/.test(q))
       return {line:"#96765d",dash:"3 3",width:detail?.82:1.18,tint:"#e5d9bd"};
     if(/局部|部分|位置參照|參照範圍/.test(q))
       return {line:"#708788",dash:"6 2 1 2",width:detail?.75:1.15,tint:"#d8e4df"};
     return {line:detail?"#738578":"#84876e",dash:null,width:detail?.64:1.12,tint:"#e4dfc6"};
   }
-  const missingData = !geo.members || !territories.members || !Array.isArray(window.ProvinceShapes) || !Array.isArray(window.MemberShapes);
+  const missingData = !geo.members || !territories.members || !Array.isArray(window.ProvinceShapes) || !Array.isArray(window.MemberShapes) || !window.AtlasKoreaAdmin?.features?.length;
   const departments = [...provinces, ...(territories.regions || [])];
   const normal = value => String(value || "").replace(/台/g, "臺").replace(/\s+/g, "").toLowerCase();
   const memberKey = n => normal(n).replace(/構成國|聯邦直轄市/g, "");
@@ -40,6 +45,7 @@
     ["countries","設定中的國家","#557e87"], ["history","歷史與其他地理參照","#897263"],
     ["members","構成國與聯邦直轄","#5c7251"],
     ["provinces","省區與地方行政區","#9a7956"],
+    ["koreaAdmin","韓國一級行政區","#728592"],
     ["detail","縣市與鄉鎮細界","#788679"],
     ["cities","首都與陪都","#9d4837"],
     ["places","城市、條約與省界地名","#837052"],
@@ -52,6 +58,7 @@
   const presets = [
     ["all","聯邦全境",[70,6.9,138,55.3]], ["world","世界全圖",[-177,-54,177,77]],
     ["northeast","東北與哈桑",[116,39,136,53.9]],
+    ["korea","韓國全境",[124.0,32.9,131.15,43.1]],
     ["west","西部邊疆",[70,26,100.3,50.8]], ["nanjing","南京與江淮",[115.8,29.6,122.5,33.8]],
     ["taiwan","臺澎金馬",[117.7,21.2,123.1,26.9]], ["hkmo","港澳",[113.33,21.95,114.62,22.66]],
     ["zhongsha","中沙",[112.5,14.7,115.2,17.4]], ["southsea","南海諸島",[109,7,119,21.5]]
@@ -72,6 +79,8 @@
   const sourceLayers = { country:"countries", historical:"history", member:"members",federal:"members",province:"provinces",region:"provinces",capital:"cities",city:"places",island:"islands",pending:"pending",land:null };
   const typeLabels = { country:"設定所載國家", historical:"歷史參照",member:"構成國", federal:"聯邦直轄", province:"本土行政區",region:"地方行政",capital:"首都／陪都",city:"城市",island:"離島與邊域",pending:"待定",land:"周邊地理" };
   sourceLayers.detail="detail";
+  sourceLayers.countryAdmin="koreaAdmin";
+  typeLabels.countryAdmin="韓國一級行政區";
   typeLabels.detail="地方細界";
   const records=[], registry = new Map(), byName = new Map();
   const clampNote = data => Array.isArray(data) ? data.join("、") : String(data || "");
@@ -129,6 +138,12 @@
     }
   }
   (canon.countries || []).forEach(row=>registerCountry(row,"country"));
+  const korea=nationRecords.get("KOR");
+  const koreanDivisions=(window.AtlasKoreaAdmin?.features || []).map(f=>addRecord("countryAdmin",{
+    ...f,parent:korea?.name || "大韓民國",ref:f.ref || "§12.4、§12.7.4",
+    aliases:["韓國",...(f.aliases || [])]
+  }));
+  const kaesong=koreanDivisions.find(r=>r.name==="開城特別市") || korea;
   (canon.historical || []).forEach(row=>registerCountry(row,"historical"));
   for(const [type,rows] of [["territory",canon.territories || []],["organization",canon.organizations || []]]) {
     sourceLayers[type]="history";
@@ -166,7 +181,7 @@
   const defs = draw("defs",{},root);
   draw("style",{},defs, `
     .area-shape{cursor:pointer;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-    .area-shape:hover{stroke:#78513e;stroke-width:1.65}
+    .area-shape.is-hovered{stroke:#78513e;stroke-width:1.65}
     .area-shape.is-active{stroke:#a24725;stroke-width:2.7}
     .national-boundary{stroke:#b8bbaa;stroke-width:.65;stroke-linejoin:round;vector-effect:non-scaling-stroke}
     .map-point{cursor:pointer}.map-point text,.geo-text{paint-order:stroke;stroke:#fbf9e9;stroke-linejoin:round}
@@ -180,6 +195,7 @@
   const gLand = draw("g",{"aria-label":"地理底圖","data-export-basemap":""},root);
   const gTiles=draw("g",{"data-osm-tiles":"","pointer-events":"none","aria-hidden":"true"},root);
   const gCountries=draw("g",{"data-country-overlay":"","aria-label":"設定中的國家"},root);
+  const gKorea=draw("g",{"data-korea-admin":"","aria-label":"大韓民國一級行政區"},root);
   const gHistorical=draw("g",{"aria-label":"設定所及地區"},root);
   const gJoint=draw("g",{"aria-label":"共管島嶼"},root);
   const gMember = draw("g",{"data-federation-overlay":"","aria-label":"構成國色塊"},root);
@@ -188,6 +204,7 @@
   const gWater = draw("g",{"pointer-events":"none"},root);
   const gMemberLine = draw("g",{"pointer-events":"none"},root);
   const gGrid = draw("g",{"pointer-events":"none"},root);
+  const gPins = draw("g",{},root);
   const gLabels = draw("g",{},root);
   const geometry = new Map(), paths = new Map(), clipIds = new Map();
   const secondaryFeatures=new Map([...scenario,...(globe.jointFeatures || [])].map(f=>[f.id,f]));
@@ -226,6 +243,14 @@
   });
   const countryPalette=["#b7c8bf","#e5c7a4","#bdcfd7","#c8c7ae","#c4c2d3","#d4bcb5"];
   const worldLabels=[];
+  const koreanColors=["#cfdfdf","#dfd1de","#d7dbbf","#c3d6e2","#e7d6bf","#d1cddd"];
+  koreanDivisions.forEach((r,i)=>{
+    if(!r.rings?.length)return;
+    storeRings(r,r.rings);
+    shape(gKorea,r,pathData(r.rings),{fill:koreanColors[i%koreanColors.length],
+      "fill-opacity":.92,"fill-rule":"evenodd",stroke:"#677b80","stroke-width":.96});
+  });
+  const showKorea = z => enabled.has("koreaAdmin") && (z>=4.8 || currentView==="korea" || selected?.type==="countryAdmin" || selected===korea);
   // This approximate area only allocates label space; canonical areas come from the register.
   function labelArea(rings) {
     let total=0;
@@ -300,6 +325,14 @@
     });
     return "rgb("+channels.join(",")+")";
   }
+  // Reuse one clip per member. Clipping the same long outline separately for
+  // every province or county makes a settled pan needlessly expensive to paint.
+  const provinceGroups=new Map(), detailGroups=new Map();
+  function clippedGroup(layer,groups,clip){
+    if(!clip)return layer;
+    if(!groups.has(clip))groups.set(clip,draw("g",{"clip-path":"url(#"+clip+")"},layer));
+    return groups.get(clip);
+  }
   shapes.forEach((s,i) => {
     const clip=clipIds.get(memberKey(s.member || "中國本土"));
     const d=pathData(s.rings);
@@ -309,14 +342,17 @@
     storeRings(r,s.rings);
     r.boundaryNote=[s.quality,s.note].filter(Boolean).join("。");
     const style=boundaryStyle(s);
-    shape(gProvince,r,d,{fill:divisionColor(s,i),"fill-opacity":.72,"fill-rule":"evenodd",
-      stroke:style.line,"stroke-opacity":.87,"stroke-width":style.width,"stroke-dasharray":style.dash,"clip-path":"url(#"+clip+")"});
+    shape(clippedGroup(gProvince,provinceGroups,clip),r,d,{fill:divisionColor(s,i),"fill-opacity":.72,"fill-rule":"evenodd",
+      stroke:style.line,"stroke-opacity":.87,"stroke-width":style.width,"stroke-dasharray":style.dash});
   });
   (geo.lakes || []).forEach(l=>draw("path",{d:pathData(l.rings),fill:"#b7cfcc",stroke:"#9fbab5","stroke-width":.4,"vector-effect":"non-scaling-stroke"},gWater));
   (geo.waterLines || []).forEach(l=>draw("path",{d:pathData(l.lines,false),fill:"none",stroke:"#8dabaf","stroke-width":.85,opacity:.8,"vector-effect":"non-scaling-stroke"},gWater));
 
-  const mapSize = () => {const b=svg.getBoundingClientRect();return {w:Math.max(220,b.width||900),h:Math.max(180,b.height||540)};};
+  const measureMap = () => ({w:viewport.clientWidth || 900,h:viewport.clientHeight || 540});
+  let dimensions=measureMap();
+  const mapSize = () => dimensions;
   let view={cx:0,cy:0,width:1}, currentView="all", selected=null, frame=0, listLimit=45, moved=false;
+  let paintedView=null, settleTimer=0, previewFrame=0;
   let basemapOverride=null, lastView=null;
   let baseWidth=900;
   const ratio=()=>{const {w,h}=mapSize();return w/h;};
@@ -341,7 +377,45 @@
     }
     return sizeBounds(box);
   }
-  function requestDraw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});}
+  function clearPreview(){
+    clearTimeout(settleTimer);
+    cancelAnimationFrame(previewFrame);
+    settleTimer=previewFrame=0;
+  }
+  function requestDraw(){
+    clearPreview();
+    if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});
+  }
+  function clampView(){
+    view.width=boundedWidth(view.width);
+    view.cx=bound(view.cx,0,WORLD);
+    view.cy=bound(view.cy,0,WORLD);
+  }
+  function moveCamera(){
+    clampView();
+    clearTimeout(hoverTimer);
+    if(currentView){
+      currentView="";
+      document.querySelector(".map-preset[aria-pressed=true]")?.setAttribute("aria-pressed","false");
+    }
+    clearTimeout(settleTimer);
+    // Draw sharp vectors and redo label placement only after a burst of navigation.
+    settleTimer=setTimeout(requestDraw,120);
+    if(frame || previewFrame)return;
+    previewFrame=requestAnimationFrame(()=>{
+      previewFrame=0;
+      if(!paintedView){paint();return;}
+      const {w,h}=mapSize(), pixels=w/view.width;
+      const scale=paintedView.width/view.width;
+      const dx=(paintedView.cx-view.cx)*pixels, dy=(paintedView.cy-view.cy)*pixels;
+      // Rebase when the buffered image can no longer cover the viewport or stay legible.
+      if(scale>2.4 || Math.abs(dx)+w/2>w*.75*scale || Math.abs(dy)+h/2>h*.75*scale){
+        paint();
+        return;
+      }
+      motionPlane.style.transform=`translate3d(${dx}px,${dy}px,0) scale(${scale})`;
+    });
+  }
   function boundsOfView() {const h=view.width/ratio();return [view.cx-view.width/2,view.cy-h/2,view.width,h];}
   function isVisible(r) {const l=r.individualLayer || sourceLayers[r.type];return !l || enabled.has(l);}
   const labelCenters={"中國本土":[107.6,31.9],"蒙古":[100.3,47.2],"東北":[126.1,47.4],"新疆":[84.7,41.2],"西藏":[89.5,31.55],"臺灣":[121,23.65]};
@@ -383,7 +457,7 @@
         const style=boundaryStyle(r,true);
         element=draw("path",{d:detailPaths.get(r),"data-key":r.key,class:"area-shape",
           fill:style.tint,"fill-opacity":.017,"fill-rule":"evenodd",stroke:style.line,"stroke-opacity":.72,
-          "stroke-width":style.width,"stroke-dasharray":style.dash,"clip-path":clip?"url(#"+clip+")":null},gDetail);
+          "stroke-width":style.width,"stroke-dasharray":style.dash},clippedGroup(gDetail,detailGroups,clip));
         draw("title",{},element,[r.parent,r.name].filter(Boolean).join(" · "));
         visibleDetail.set(r,element);
       }
@@ -397,7 +471,7 @@
   const tileImages=new Map();
   let tileTimer=0, tileSignature="", tileLoaded=0, streetPaint=false;
   const overlayStyles=[
-    [gCountries,.07,.65], [gMember,.085,.68], [gProvince,.14,.72]
+    [gCountries,.07,.65], [gKorea,.12,.8], [gMember,.085,.68], [gProvince,.14,.72]
   ];
   for(const [group] of overlayStyles)for(const el of group.querySelectorAll(".area-shape")) {
     el.dataset.vectorFillOpacity=el.getAttribute("fill-opacity") || "1";
@@ -484,6 +558,10 @@
     }
     return [{r,point:r.point,name:r.name}];
   }
+  const pinPriorities={capital:65,federal:63,pending:52,island:48,province:34,region:34,city:34,member:90};
+  const fixedPins=records.filter(r=>r.type in pinPriorities)
+    .flatMap(r=>pointEntries(r).map(e=>({...e,xy:project(...e.point),priority:pinPriorities[r.type]})));
+  const pinNodes=new Map();
   function annotate(box,unit,z,localDetails) {
     const [vx,vy,w,h]=box;
     const pixels=(x,y)=>[(x-vx)/unit,(y-vy)/unit];
@@ -498,8 +576,9 @@
     function tag(p,text,{r=null,color="#62705b",size=13,bold=false,offsets=[[0,0]],align="middle",isPoint=false}={}) {
       const xy=project(...p);if(!inView(...xy,10))return;
       const [px,py]=pixels(...xy);
+      let tw=0;
+      for(const c of text)tw+=c.charCodeAt(0)>255?size:size*.6;
       for(const [dx,dy] of offsets) {
-        const tw=Array.from(text).map(c=>c.charCodeAt(0)>255?size:size*.6).reduce((a,b)=>a+b,0);
         const tx=px+dx, ty=py+dy;
         const left=align==="middle"?tx-tw/2:align==="end"?tx-tw:tx;
         const bb=[left-1,ty-size,left+tw+1,ty+3];
@@ -512,34 +591,58 @@
       }
     }
     const pins=[];
-    const pushPoint = (e,priority) => {
-      const {r,point}=e;
-      if(!isVisible(r)||!point) return;
-      if(r!==selected && zoom<3 && /三級行政區|三級堂區|填海分區/.test(r.kind || ""))return;
-      if(r!==selected && zoom<1.8 && /臺灣附屬島嶼|沿海島嶼/.test(r.kind || ""))return;
-      const xy=project(...point);if(!inView(...xy))return;
-      pins.push({...e,xy,priority:r===selected?100:priority});
-    };
-    records.forEach(r=>{
+    fixedPins.forEach(e=>{
+      const {r,xy}=e;
+      if(!isVisible(r) || !inView(...xy) || (r.type==="member" && (r!==selected || geometry.has(r.key))))return;
       if(z<3.5 && !domesticView && r!==selected && r.type!=="federal")return;
       if(z<4.2 && r!==selected && !["capital","federal"].includes(r.type) && (!domesticView||W<620))return;
-      if(r.type==="capital")pointEntries(r).forEach(e=>pushPoint(e,65));
-      else if(r.type==="federal")pointEntries(r).forEach(e=>pushPoint(e,63));
-      else if(r.type==="pending")pointEntries(r).forEach(e=>pushPoint(e,52));
-      else if(r.type==="island")pointEntries(r).forEach(e=>pushPoint(e,48));
-      else if(["province","region","city"].includes(r.type))pointEntries(r).forEach(e=>pushPoint(e,34));
-      else if(r.type==="member" && r===selected && !geometry.has(r.key))pointEntries(r).forEach(e=>pushPoint(e,90));
+      if(r!==selected && zoom<3 && /三級行政區|三級堂區|填海分區/.test(r.kind || ""))return;
+      if(r!==selected && zoom<1.8 && /臺灣附屬島嶼|沿海島嶼/.test(r.kind || ""))return;
+      pins.push(r===selected?{...e,priority:100}:e);
     });
     const sorted=[...pins].sort((a,b)=>a.priority-b.priority);
+    if(showKorea(z)){
+      if(korea?.point && inView(...project(...korea.point))){
+        const [cx,cy]=project(...korea.point);
+        draw("circle",{cx,cy,r:4*unit,fill:"#994f38",stroke:"#fff9e8","stroke-width":1.7,
+          "vector-effect":"non-scaling-stroke","data-key":kaesong.key,cursor:"pointer"},gLabels);
+        tag(korea.point,"開城（首都）",{r:kaesong,size:12,bold:true,color:"#78402e",align:"start",offsets:[[7,-4],[7,13]]});
+      }
+      for(const r of koreanDivisions){
+        if(!r.point)continue;
+        tag(r.point,r.name,{r,size:r===selected?13:11,bold:r===selected,color:"#41545b",
+          offsets:[[0,0],[0,13],[0,-12]]});
+      }
+    }
+    const visiblePins=new Set(sorted.map(e=>e.xy));
+    for(const [point,entry] of pinNodes){
+      if(!visiblePins.has(point)){entry.group.remove();pinNodes.delete(point);}
+    }
+    let nextPin=gPins.firstChild;
     sorted.forEach(({r,xy,name})=>{
       const isCap=r.type==="capital", isPending=r.type==="pending", island=r.type==="island", active=r===selected;
       const rad=active?6.0:isCap?4.0:isPending||island?3.15:zoom>4?2.85:2.1;
-      const group=draw("g",{transform:"translate("+xy[0]+" "+xy[1]+") scale("+unit+")",class:"map-point"+(active?" is-active":""),"data-key":r.key},gLabels);
-      draw("title",{},group,r.name+(name!==r.name?"・"+name:""));
-      draw("circle",{r:Math.max(6,rad+2),fill:"transparent"},group);
-      if(isPending)draw("path",{d:"M0 -5L4.5 0 0 5 -4.5 0Z",fill:"#fcf6e5",stroke:"#8b557b","stroke-width":active?2.4:1.4},group);
-      else if(island)draw("path",{d:"M0 -4.2L4.4 3.3H-4.4Z",fill:"#e6f4e7",stroke:"#387777","stroke-width":active?2.4:1.3},group);
-      else {draw("circle",{r:rad,class:"marker-halo"},group);if(isCap||active)draw("circle",{r:rad*.54,fill:"#a24932"},group);}
+      let entry=pinNodes.get(xy);
+      if(!entry){
+        entry={group:draw("g",{"data-key":r.key}),rad:null,unit:null};
+        pinNodes.set(xy,entry);
+      }
+      const group=entry.group;
+      if(entry.rad!==rad){
+        group.setAttribute("class","map-point"+(active?" is-active":""));
+        group.replaceChildren();
+        draw("title",{},group,r.name+(name!==r.name?"・"+name:""));
+        draw("circle",{r:Math.max(6,rad+2),fill:"transparent"},group);
+        if(isPending)draw("path",{d:"M0 -5L4.5 0 0 5 -4.5 0Z",fill:"#fcf6e5",stroke:"#8b557b","stroke-width":active?2.4:1.4},group);
+        else if(island)draw("path",{d:"M0 -4.2L4.4 3.3H-4.4Z",fill:"#e6f4e7",stroke:"#387777","stroke-width":active?2.4:1.3},group);
+        else {draw("circle",{r:rad,class:"marker-halo"},group);if(isCap||active)draw("circle",{r:rad*.54,fill:"#a24932"},group);}
+        entry.rad=rad;
+      }
+      if(entry.unit!==unit){
+        group.setAttribute("transform","translate("+xy[0]+" "+xy[1]+") scale("+unit+")");entry.unit=unit;
+      }
+      if(group!==nextPin)gPins.insertBefore(group,nextPin);
+      nextPin=group.nextSibling;
     });
     if(enabled.has("countries")) {
       const federal=nationRecords.get("ROC");
@@ -557,6 +660,7 @@
       candidates.sort((a,b)=>rank(a)-rank(b) || (b.labelArea || 0)-(a.labelArea || 0));
       const shortNames={HSP:"伊斯帕尼奧拉",ESH:"西撒哈拉",ARE:"阿聯",COD:"剛果（金）"};
       for(const r of candidates){
+        if(r===korea && showKorea(z))continue;
         if(z>8 && r!==selected)continue;
         const hasArea=geometry.has(r.key);
         const small = !hasArea || ["HKG","MAC","SGP","VAT","MCO","LIE","XKX","KOS","ABK","SOS","TRN","CYP","AND","SMR","LUX","BHR","MLT"].includes(r.id);
@@ -608,15 +712,16 @@
     if(z>=3 && z<9)areas.forEach(([t,x,y],i)=>{if(i===5&&zoom<3)return;tag([x,y],t,{color:"#638691",size:zoom>5?12:14,offsets:[[0,0],[0,15]]});});
   }
   function paint() {
-    view.width=boundedWidth(view.width);
-    view.cx=bound(view.cx,0,WORLD);
-    view.cy=bound(view.cy,0,WORLD);
+    clampView();
+    paintedView={...view};
+    motionPlane.style.removeProperty("transform");
     const box=boundsOfView(), unit=view.width/mapSize().w;
     const z=zoomLevel();
     svg.setAttribute("viewBox",box.map(v=>+v.toFixed(10)).join(" "));
     const [x,y,w,h]=box;
-    Object.entries({x,y,width:w,height:h}).forEach(([k,v])=>sea.setAttribute(k,v));
+    Object.entries({x:x-w/4,y:y-h/4,width:1.5*w,height:1.5*h}).forEach(([k,v])=>sea.setAttribute(k,v));
     gCountries.style.display=enabled.has("countries")?"":"none";
+    gKorea.style.display=showKorea(z)?"":"none";
     gHistorical.style.display=enabled.has("history")?"":"none";
     gJoint.style.display=enabled.has("islands")?"":"none";
     gMember.style.display=gMemberLine.style.display=enabled.has("members")?"":"none";
@@ -628,6 +733,7 @@
     const status = byId("map-status");
     if(status)status.textContent=(missingData?"部分圖資尚未載入　·　":"")+(selected?selected.name+"　·　":"")+name+"　·　縮放 "+z.toFixed(1);
     updateScale(unit,z);
+    if(mousePoint && !pointers.size)queueHover();
   }
   function writeLink(params) {
     const url=new URL(location.href);
@@ -677,7 +783,8 @@
     }
     let b=getBounds(r);
     if(r.type==="member" && ["香港","澳門"].includes(memberKey(r.name)))b=null;
-    if(b && r.type!=="land" && (!r.point || (!["province","region"].includes(r.type)) || (b[2]-b[0]<20 && b[3]-b[1]<16))) {
+    const xinjiangDivision=memberKey(r.member)==="新疆" && ["province","region"].includes(r.type);
+    if(b && r.type!=="land" && (xinjiangDivision || !r.point || !["province","region"].includes(r.type) || (b[2]-b[0]<20 && b[3]-b[1]<16))) {
       if(r.type==="member" && memberKey(r.name)==="臺灣") return frameFor("taiwan");
       return sizeBounds(b,1.25);
     }
@@ -718,6 +825,13 @@
     if(bits.length)node("p",{class:"info-affiliation"},panel,bits.join("　／　"));
     if(r.note)node("p",{},panel,clampNote(r.note));
     if(r.quality && r.type==="detail")node("p",{class:"info-boundary"},panel,r.quality);
+    if(r.type==="countryAdmin"){
+      if(r.quality)node("p",{class:"info-boundary"},panel,r.quality);
+      if(korea){
+        const back=node("button",{type:"button",class:"info-zoom"},panel,"查看大韓民國全境");
+        back.addEventListener("click",()=>select(korea,{focus:true}));
+      }
+    }
     if(r.type==="country" && worldFeatures.get(r.id)?.note)node("p",{class:"info-boundary"},panel,worldFeatures.get(r.id).note);
     if(r.type==="detail"||r.type==="districtName") {
       const possible=(byName.get(normal(r.parent))||[]).filter(p=>p!==r && p.member===r.member);
@@ -783,7 +897,9 @@
     function addChildren(unit,level) {
       if(level>4 || unit.type==="districtName")return;
       let children;
-      if(unit.type==="member"){
+      if(unit===korea){
+        children=[...koreanDivisions];
+      }else if(unit.type==="member"){
         children=divided.filter(r=>r.member===unit.name);
       }else{
         children=details.filter(r=>r!==unit && r.member===unit.member &&
@@ -793,10 +909,11 @@
       }
       if(!children.length)return;
       children.sort((a,b)=>ordered.compare(a.name,b.name));
-      appendSelector(children,level===1?"省區、直轄市或地方單位":"下轄行政區",level,addChildren);
+      appendSelector(children,unit===korea?"韓國一級行政區":level===1?"省區、直轄市或地方單位":"下轄行政區",level,addChildren);
     }
     const top=units.filter(r=>r.type==="member"||r.type==="federal");
-    appendSelector(top,"構成國或聯邦直轄",0,addChildren);
+    if(korea && koreanDivisions.length)top.push(korea);
+    appendSelector(top,"構成國、聯邦直轄或國家",0,addChildren);
   }
   function syncControls(){
     document.querySelectorAll("#map-layers input[data-layer]").forEach(n=>{n.checked=enabled.has(n.dataset.layer);});
@@ -845,6 +962,7 @@
   }));
   const credits=byId("map-credits");
   const creditEntries=[...(globe.credits || []),...(geo.credits || []),...(window.MemberShapeCredits || []),...(window.ProvinceShapeCredits || []),...(window.AtlasNortheastBoundaries?.credits || []),...(window.AtlasCountyDetail?.credits || []),...(window.AtlasMemberDetail?.credits || []),...(window.AtlasInlandDetail?.credits || [])];
+  creditEntries.push(...(window.AtlasKoreaAdmin?.credits || []));
   const seenCredits=new Set();
   if(credits)creditEntries.forEach(c=>{
     if(!c.label)return;
@@ -856,11 +974,14 @@
     else node("span",{},credits,c.label);
   });
   byId("map-search")?.addEventListener("input",()=>{listLimit=45;renderList();});
-  const screenPoint=(x,y)=>{const p=svg.createSVGPoint();p.x=x;p.y=y;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:view.cx,y:view.cy};};
+  function screenPoint(x,y,rect=viewport.getBoundingClientRect()){
+    const unit=view.width/rect.width;
+    return {x:view.cx+(x-rect.left-rect.width/2)*unit,y:view.cy+(y-rect.top-rect.height/2)*unit};
+  }
   function zoomBy(factor,anchor={x:view.cx,y:view.cy}){
     const width=boundedWidth(view.width*factor),k=width/view.width;
     view={cx:anchor.x+(view.cx-anchor.x)*k,cy:anchor.y+(view.cy-anchor.y)*k,width};
-    currentView="";markSelection();requestDraw();
+    moveCamera();
   }
   document.querySelectorAll("[data-map-action]").forEach(b=>b.addEventListener("click",()=>{
     if(b.dataset.mapAction==="reset"){basemapOverride=null;setPreset("all");}
@@ -871,53 +992,89 @@
   svg.setAttribute("role","group");
   svg.setAttribute("aria-label","世界觀互動地圖，可用方向鍵平移、加減鍵縮放；地名索引提供等效選取。");
   svg.style.touchAction="none";
-  function pan(dx,dy){view.cx+=dx;view.cy+=dy;currentView="";markSelection();requestDraw();}
+  function pan(dx,dy){view.cx+=dx;view.cy+=dy;moveCamera();}
   svg.addEventListener("keydown",e=>{
     const step=view.width*.07;
     const actions={ArrowLeft:()=>pan(-step,0),ArrowRight:()=>pan(step,0),ArrowUp:()=>pan(0,-step),ArrowDown:()=>pan(0,step),
       "+":()=>zoomBy(.5),"=":()=>zoomBy(.5),"-":()=>zoomBy(2),Home:()=>{basemapOverride=null;setPreset("all");}};
     if(actions[e.key]){e.preventDefault();actions[e.key]();}
   });
-  svg.addEventListener("wheel",e=>{e.preventDefault();zoomBy(Math.exp(bound(e.deltaY,-180,180)*.0028),screenPoint(e.clientX,e.clientY));},{passive:false});
-  svg.addEventListener("dblclick",e=>{e.preventDefault();zoomBy(e.shiftKey?2:.5,screenPoint(e.clientX,e.clientY));});
+  viewport.addEventListener("wheel",e=>{
+    e.preventDefault();
+    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?dimensions.h:1);
+    zoomBy(Math.exp(bound(delta,-180,180)*.0028),screenPoint(e.clientX,e.clientY));
+  },{passive:false});
+  viewport.addEventListener("dblclick",e=>{e.preventDefault();zoomBy(e.shiftKey?2:.5,screenPoint(e.clientX,e.clientY));});
   const pointers=new Map();let gesture=null, suppressClick=false;
   const focusKey=(target)=>target?.closest?.("[data-key]")?.getAttribute("data-key");
+  // Pointer capture changes native :hover during the first move, forcing the
+  // browser to rasterize the same large polygon twice. Keep its stroke stable
+  // while navigating, and refresh it when the pointer rests on a new shape.
+  let hoverTimer=0, hoverPath=null, mousePoint=null;
+  function markHover(path){
+    if(path===hoverPath)return;
+    hoverPath?.classList.remove("is-hovered");
+    hoverPath=path;
+    hoverPath?.classList.add("is-hovered");
+  }
+  function queueHover(){
+    clearTimeout(hoverTimer);
+    hoverTimer=setTimeout(()=>{
+      const path=mousePoint && document.elementFromPoint(mousePoint.x,mousePoint.y)?.closest(".area-shape");
+      markHover(path && svg.contains(path)?path:null);
+    },85);
+  }
+  viewport.addEventListener("pointerover",e=>{
+    if(e.pointerType!=="mouse" || e.buttons)return;
+    mousePoint={x:e.clientX,y:e.clientY};queueHover();
+  });
+  viewport.addEventListener("pointerleave",e=>{
+    if(e.pointerType!=="mouse" || e.buttons)return;
+    mousePoint=null;queueHover();
+  });
   function newGesture(){
     const pts=[...pointers.values()], a=pts[0],b=pts[1];
     if(!a){gesture=null;return;}
     const x=b?(a.x+b.x)/2:a.x,y=b?(a.y+b.y)/2:a.y;
     gesture={x,y,anchor:screenPoint(x,y),view:{...view},distance:b?Math.hypot(b.x-a.x,b.y-a.y):0,key:a.key};
   }
-  svg.addEventListener("pointerdown",e=>{
+  viewport.addEventListener("pointerdown",e=>{
     if(e.button!==0)return;
+    clearTimeout(hoverTimer);
     if(!pointers.size){suppressClick=false;moved=false;}
     const key=focusKey(e.target);
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,key});
-    svg.setPointerCapture(e.pointerId);newGesture();
+    viewport.setPointerCapture(e.pointerId);newGesture();
   });
-  svg.addEventListener("pointermove",e=>{
+  viewport.addEventListener("pointermove",e=>{
+    if(e.pointerType==="mouse")mousePoint={x:e.clientX,y:e.clientY};
     if(!pointers.has(e.pointerId)||!gesture)return;
     const point=pointers.get(e.pointerId);point.x=e.clientX;point.y=e.clientY;
     const pts=[...pointers.values()],a=pts[0],b=pts[1],x=b?(a.x+b.x)/2:a.x,y=b?(a.y+b.y)/2:a.y;
     const dx=x-gesture.x,dy=y-gesture.y;
     if(Math.hypot(dx,dy)<3&&!b&&!moved)return;
-    moved=true;suppressClick=true;currentView="";
+    moved=true;suppressClick=true;
     let width=gesture.view.width;
     if(b && gesture.distance>0)width=boundedWidth(width*gesture.distance/Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)));
-    const rect=svg.getBoundingClientRect(),u=width/rect.width;
+    const rect=viewport.getBoundingClientRect(),u=width/rect.width;
     view={cx:gesture.anchor.x-(x-rect.left-rect.width/2)*u,cy:gesture.anchor.y-(y-rect.top-rect.height/2)*u,width};
-    requestDraw();
+    moveCamera();
   });
   function endGesture(e,cancel){
     const p=pointers.get(e.pointerId);if(!p)return;
     pointers.delete(e.pointerId);
     if(!cancel && !pointers.size&&!moved && p.key){select(registry.get(p.key));suppressClick=true;}
-    if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId);
-    newGesture();if(!pointers.size)markSelection();
+    if(viewport.hasPointerCapture(e.pointerId))viewport.releasePointerCapture(e.pointerId);
+    newGesture();
+    if(!pointers.size && moved)requestDraw();
+    if(!pointers.size && e.pointerType==="mouse"){
+      mousePoint={x:e.clientX,y:e.clientY};queueHover();
+    }
   }
-  svg.addEventListener("pointerup",e=>endGesture(e,false));
-  svg.addEventListener("pointercancel",e=>endGesture(e,true));
-  svg.addEventListener("click",e=>{
+  viewport.addEventListener("pointerup",e=>endGesture(e,false));
+  viewport.addEventListener("pointercancel",e=>endGesture(e,true));
+  viewport.addEventListener("lostpointercapture",e=>endGesture(e,true));
+  viewport.addEventListener("click",e=>{
     if(suppressClick){suppressClick=false;return;}
     const key=focusKey(e.target);if(key)select(registry.get(key));
   });
@@ -935,10 +1092,23 @@
     if(!location.hash || /^#(?:place|view)=/.test(location.hash))applyLink();
   });
   window.AtlasWorldMap={getView:()=>lastView && {...lastView,center:[...lastView.center]}};
+  // Export clones the SVG. Commit an in-flight camera move before it reads the SVG and scale.
+  byId("export-svg")?.addEventListener("click",()=>{
+    clearTimeout(hoverTimer);markHover(null);
+    if(!frame && !settleTimer && !previewFrame)return;
+    clearPreview();
+    cancelAnimationFrame(frame);frame=0;
+    paint();
+  },true);
   renderList();syncControls();applyLink();paint();
-  if("ResizeObserver" in window)new ResizeObserver(()=>{
+  function resize(){
+    const measured=measureMap();
+    if(measured.w===dimensions.w && measured.h===dimensions.h)return;
+    dimensions=measured;
     baseWidth=frameFor("all").width;
     if(currentView)view=frameFor(currentView);
     requestDraw();
-  }).observe(svg);
+  }
+  if("ResizeObserver" in window)new ResizeObserver(resize).observe(viewport);
+  else window.addEventListener("resize",resize);
 })();

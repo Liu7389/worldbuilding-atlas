@@ -99,7 +99,7 @@
     const out = document.createElementNS(ns,"svg");
     out.setAttribute("width",width);out.setAttribute("height",height);out.setAttribute("viewBox",`0 0 ${width} ${height}`);
     add(out,"title",{},"世界觀圖誌｜"+view);
-    const credited = [window.AtlasWorldBoundaries,window.AtlasGeography,window.AtlasCountyDetail,window.AtlasMemberDetail,window.AtlasInlandDetail,window.AtlasNortheastBoundaries,window.AtlasMemberBorders];
+    const credited = [window.AtlasWorldBoundaries,window.AtlasGeography,window.AtlasCountyDetail,window.AtlasMemberDetail,window.AtlasInlandDetail,window.AtlasNortheastBoundaries,window.AtlasMemberBorders,window.AtlasKoreaAdmin];
     const sources = credited.flatMap(dataset => dataset?.credits || []).concat(window.MemberShapeCredits||[],window.ProvinceShapeCredits||[]);
     add(out,"metadata",{},JSON.stringify({projection:"EPSG:3857",center:state?.center,zoom:state?.zoom,metresPerPixel:state?.metresPerPixel,licenseNotice:sourceURL,sources}));
     add(out,"rect",{width,height,fill:"#f8f6ed"});

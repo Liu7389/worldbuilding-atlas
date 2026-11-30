@@ -49,6 +49,10 @@
 .atlas-layout { display:grid; grid-template-columns:minmax(0,1fr) clamp(265px,23vw,343px); align-items:stretch; }
 .canvas-column { min-width:0; }
 .canvas-box { height:clamp(445px,65dvh,840px); background:#c4d8d7; position:relative; overflow:hidden; isolation:isolate; }
+.map-viewport { position:absolute; inset:0; overflow:hidden; touch-action:none; }
+/* A bounded, overscanned compositor surface keeps the edges filled during a drag. */
+.map-motion-plane { position:absolute; inset:-25%; overflow:hidden; will-change:transform; transform:translateZ(0); }
+.map-motion-plane > #map-canvas { position:absolute; inset:16.6666667%; width:66.6666667%; height:66.6666667%; overflow:visible; }
 #map-canvas { width:100%; height:100%; display:block; cursor:grab; touch-action:none; user-select:none; }
 #map-canvas:active { cursor:grabbing; }
 #map-canvas:focus-visible { outline:3px solid #b0753e; outline-offset:-3px; }
