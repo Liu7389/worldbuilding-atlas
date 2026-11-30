@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1c3f34">
+<meta name="description" content="2033 年中華民國架空世界觀全境行政地圖。比較八個構成國、改組省域、陪都與離島，切換區域和圖層，按地名追溯設定章節。">
+<title>聯邦全境行政圖｜中華民國世界觀圖誌</title>
+<link rel="icon" href="./assets/compass.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/styles.css">
+<link rel="stylesheet" href="./assets/full-map.css">
+<script defer src="./assets/atlas-geography.js"></script>
+<script defer src="./assets/province-shapes.js"></script>
+<script defer src="./assets/member-shapes.js"></script>
+<script defer src="./assets/province-register.js"></script>
+<script defer src="./assets/territory-register.js"></script>
+<script defer src="./assets/full-map.js"></script>
+<script defer src="./assets/map-export.js"></script>
+</head>
+<body class="atlas-map-page">
+<a class="skip-link" href="#map-workspace">跳至地圖</a>
+<header class="masthead"><div class="head-inner">
+<a class="brand" href="./index.html#overview"><img width="38" height="38" src="./assets/compass.svg" alt="">世界觀圖誌</a>
+<nav class="map-nav" aria-label="圖誌導覽"><a href="./index.html#overview">圖誌總覽</a><a href="./map.html" aria-current="page">全境地圖</a><a href="./index.html#chapters">設定章節</a><a href="./index.html#members">構成國</a></nav>
+</div></header>
+<main class="atlas-sheet">
+<div class="map-page-heading"><div><div class="map-kicker"><span>2033 年</span><b>／</b> 第 114 輪設定</div><h1>聯邦全境行政圖</h1><p>點選圖上的省域或地名，查看歸屬、治所與原稿節號。放大後可辨認都會區、沿海島嶼與待定地帶。</p></div>
+<a class="download-map" href="./downloads/federal-atlas.pdf" download="中華民國世界觀_全境行政圖_A3.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下載 A3 全圖 <small>PDF</small></a></div>
+<section class="map-console" aria-label="互動行政地圖">
+<div class="map-toolbar"><span>快速定位</span><div id="map-presets" role="group" aria-label="區域視圖"></div><button id="map-wide" type="button" aria-pressed="false">展開地圖</button></div>
+<div class="atlas-layout">
+<div class="canvas-column" id="map-workspace" tabindex="-1">
+  <div class="canvas-box"><svg id="map-canvas" tabindex="0" aria-label="中華民國全境行政地圖，可用方向鍵平移、加減鍵縮放"></svg>
+    <div class="map-tools" aria-label="地圖操作"><button type="button" data-map-action="zoom-in" title="放大" aria-label="放大地圖">＋</button><button type="button" data-map-action="zoom-out" title="縮小" aria-label="縮小地圖">−</button><button type="button" data-map-action="reset" title="回到全境" aria-label="重設為全境視圖"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="2"/></svg></button></div>
+  </div>
+  <div class="map-foot"><span id="map-status" role="status">正在展開地圖…</span><span id="map-scale"></span><button id="export-svg" type="button">下載目前視圖 SVG ↓</button></div>
+  <div class="map-key"><h2>圖例</h2><div id="map-legend"></div></div>
+  <div class="source-line">底圖與行政界經架空改繪　·　澳門分區 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 貢獻者</a>　·　<a href="./assets/map-data-licenses.txt">全部來源與授權</a></div>
+  <details class="draw-notes"><summary>讀圖方法與界線精度</summary>
+    <p>構成國以顏色區分。放大行政區或開啟省域圖層，可查看設定稿列出的改隸關係。現實海岸與地理資料提供位置參照，臺灣平地擴張、舟山併島等架空地貌另依設定說明。</p>
+    <p>省域色塊表示概略管轄範圍。南京周邊有拆分到縣、區甚至半縣的安排，當塗南部、含山等地仍待裁定。哈桑的測距節點、藏南與蔥嶺的面積也不足以畫出完整勘界線。居民或城鎮的歸屬請以該地條目與原稿為準。</p>
+    <p><a href="./index.html#chapter/3">行政區劃 §3</a>　<a href="./index.html#chapter/4">省級改組 §4</a>　<a href="./index.html#chapter/5">領土狀態 §5</a>　<a href="./index.html#chapter/13">臺灣 §13</a></p>
+    <div id="map-credits"></div><a href="./assets/map-data-licenses.txt">底圖來源、署名與授權條款</a>
+  </details>
+</div>
+<aside class="map-sidebar" aria-label="地點與圖層">
+<section class="map-aside-card selection"><h2>地點資料</h2><div id="map-info"></div></section>
+<section class="map-aside-card"><h2>顯示圖層</h2><div id="map-layers"></div></section>
+<section class="map-aside-card map-register"><h2><label for="map-search">地名索引</label></h2><input id="map-search" type="search" autocomplete="off" placeholder="搜尋省名、城市或離島"><div id="map-list" aria-label="地名清單"></div></section>
+</aside></div></section>
+<noscript><p>互動地圖需開啟 JavaScript。亦可直接下載本頁的 A3 全圖。</p></noscript>
+</main><footer class="site-footer"><div><span class="footer-brand">世界觀圖誌</span><span>2033 年開篇設定 · Ver. 4</span></div><a href="./index.html#chapters">查閱設定章節 →</a></footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+聯邦全境行政圖｜地理資料來源與授權
+
+依《中華民國世界觀設定》Ver. 4 第 114 輪重劃。地形、海岸、河湖及地方行政界經合併、裁分或簡化。架空地名、行政歸屬及待定界線由設定稿決定。
+
+Natural Earth · 1:50m 地理底圖（公有領域）
+https://www.naturalearthdata.com/about/terms-of-use/
+
+cn-atlas · 2023 地級區底圖（ISC）
+https://github.com/BarbarossaWang/cn-atlas
+
+CTA_map · 行政區原始資料（MIT）
+https://github.com/ruiduobao/shengshixian.com
+
+g0v/twgeojson · 金馬澎湖近岸資料（CC0）
+https://github.com/g0v/twgeojson
+
+Natural Earth · 哈桑沿岸與外島 1:10m（公有領域）
+https://github.com/AshKyd/geojson-regions
+
+香港十八區：資料及知識產權屬香港特別行政區政府民政事務總署，來源 DATA.GOV.HK。經裁分及簡化。
+https://data.gov.hk/tc-data/dataset/hk-had-json1-hong-kong-administrative-boundaries
+
+澳門八個分區的幾何 © OpenStreetMap contributors，自此圖集取出或再用的澳門分區幾何同採 ODbL 1.0。
+https://www.openstreetmap.org/copyright
+
+澳門幾何的來源與可編輯原始資料：mini-macau 整理之 OpenStreetMap 堂區與路氹。圖集已簡化。
+https://github.com/asdfghj1237890/mini-macau/blob/main/public/data/parishes.json
+
+臺灣鄉鎮簡化圖資：g0v/twgeojson，Chia-liang Kao，CC0 1.0。經重劃合併。
+https://github.com/g0v/twgeojson
+
+蒙古省界：National Statistics Office of Mongolia、UN OCHA，CC BY-IGO 3.0。由 mongolmaps 簡化，再配對架空地名。
+https://data.humdata.org/dataset/cod-ab-mng
+
+蒙古省界授權：CC BY 3.0 IGO
+https://creativecommons.org/licenses/by/3.0/igo/
+
+Natural Earth（公有領域）及 cn-atlas、CTAmap；經裁分、合併與簡化。
+https://github.com/BarbarossaWang/cn-atlas
+
+澳門分區向量資料採 Open Data Commons Open Database License 1.0；資料見 member-shapes.js，幾何可依名稱擷取。
+https://opendatacommons.org/licenses/odbl/1-0/
+
+底圖授權原文
+
+Coasts and hydrography: Natural Earth, public domain.
+Offshore islands: g0v/twgeojson (CC0).
+cn-atlas 0.1.2 by Amll (ISC):
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+CTA_map / shengshixian.com:
+MIT License
+
+Copyright (c) 2019-present gaoyi(Evan) Xu
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
