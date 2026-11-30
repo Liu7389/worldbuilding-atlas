@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1c3e33">
+<meta name="description" content="中華民國架空世界觀的互動圖誌。查閱八個構成國、十一座陪都、世界年表、十五章設定與待定議題。">
+<title>中華民國世界觀圖誌</title>
+<link rel="icon" href="./assets/compass.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/styles.css">
+<link rel="stylesheet" href="./assets/views.css">
+<link rel="stylesheet" href="./assets/figures.css">
+<script defer src="./assets/atlas-data.js"></script>
+<script defer src="./assets/app.js"></script>
+<script defer src="./assets/map-reader.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><circle cx="12" cy="12" r="6.8" stroke-dasharray="1 3"/><path d="m12 1.3 2.3 8.1 8.4 2.6-8.4 2.4-2.3 8.3-2.4-8.3-8.3-2.4 8.3-2.6Z"/><path d="m12 3.8 0 8.2 2-2.1ZM12 20.3V12l-2 2.1Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5.2c3.4-.7 6.1.1 9 2.1 3-2 5.8-2.8 9-2.1v13.2c-3.4-.7-6.1.1-9 2.1-2.9-2-5.6-2.8-9-2.1zM12 7.3v13"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="m2.5 5 6-2.5 7 2.6 6-2.4v16.2l-6 2.5-7-2.6-6 2.4zM8.5 2.5v16.3m7-13.7v16.3"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24"><path d="M2 9 12 3l10 6H2Zm2 11h16M3 22h18M6 11v7m4-7v7m4-7v7m4-7v7"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V3c4-3 8 3 15 0l-1.5 4L20 11c-7 3-11-3-15 0"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="1.5"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m3 0h3"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-scales" viewBox="0 0 24 24"><path d="M12 3v17m-5 1h10M3 7l9-2 9 2M5.5 7l-3 6a3.4 3.4 0 0 0 6 0Zm13 0-3 6a3.4 3.4 0 0 0 6 0Z"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol></defs></svg>
+<a href="#main-content" class="skip-link">跳至主要內容</a>
+<header class="masthead">
+  <div class="head-inner">
+    <a class="brand" href="#overview" aria-label="世界觀圖誌首頁"><span class="brand-symbol"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-compass"></use></svg></span><span>世界觀圖誌</span></a>
+    <nav class="main-nav" aria-label="主要導覽"><a href="#overview" data-nav="overview" aria-current="page">圖誌總覽</a>
+<a href="#chapters" data-nav="chapters">設定章節</a>
+<a href="#timeline" data-nav="timeline">世界年表</a>
+<a href="#members" data-nav="members">構成國</a>
+<a href="#questions" data-nav="questions">待定事項</a></nav>
+    <button type="button" class="search-launch" data-open-search aria-label="搜尋全站"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-search"></use></svg><span>搜尋</span><kbd>/</kbd></button>
+  </div>
+</header>
+<main id="main-content" tabindex="-1" class="site-main">
+<div id="home-view">
+<section class="hero" aria-labelledby="hero-title">
+<div class="hero-copy">
+  <div class="edition"><span class="edition-rule"></span>架空世界設定集 <span class="edition-divider">/</span> <span class="edition-meta">VER. 4</span></div>
+  <h1 id="hero-title">中華民國<br>世界觀圖誌</h1>
+  <p>從 2018 年的創世基準到 2033 年的故事開篇，循著地圖、年表與章節，探索八個構成國的疆域與生活。</p>
+  <div class="hero-actions"><a class="btn-primary" href="#chapters"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"></use></svg>瀏覽設定章節<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a><a class="btn-secondary" href="#timeline">查看世界年表<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chev"></use></svg></a></div>
+</div>
+<figure class="hero-map">
+  <button class="map-frame" type="button" data-read-map aria-label="放大東亞地形圖，查閱城市設定">
+    <img src="./assets/atlas-map.svg" alt="東亞海岸地形示意圖，標出北京、南京、臺北與香港" width="800" height="575" fetchpriority="high">
+    <span class="map-expand"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-expand"></use></svg></span>
+  </button>
+  <figcaption><span class="figure-id">圖 01</span> 東亞地形與城市位置 <span class="figure-dot">·</span> 示意圖</figcaption>
+</figure>
+</section>
+<div class="stats" aria-label="世界觀規模"><a href="#members"><span class="stat-emblem"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-flag"></use></svg></span><span class="stat-text"><b>8</b><span>個構成國</span></span></a>
+<a href="#chapter/2"><span class="stat-emblem"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-building"></use></svg></span><span class="stat-text"><b>11</b><span>座陪都</span></span></a>
+<a href="#chapters"><span class="stat-emblem"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"></use></svg></span><span class="stat-text"><b>15</b><span>章設定</span></span></a>
+<a href="#chapters"><span class="stat-emblem"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-layers"></use></svg></span><span class="stat-text"><b>114</b><span>個編號主節</span></span></a></div>
+<section class="explore" aria-labelledby="explore-heading">
+  <div class="section-title"><div><span class="section-tag">圖誌索引</span><h2 id="explore-heading">探索世界觀</h2></div><a href="#chapters">全部章節 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></a></div>
+  <div class="entry-grid">
+    <a class="entry-card entry-green" href="#members"><span class="entry-emblem"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-map"></use></svg></span><span class="entry-body"><b>疆域與構成國</b><span>並讀八國首都、人口與各自的制度地位。</span></span><span class="entry-link">查看構成國 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></span></a>
+    <a class="entry-card entry-ochre" href="#timeline"><span class="entry-emblem"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-clock"></use></svg></span><span class="entry-body"><b>世界年表</b><span>沿年份回看創世、條約結案與開篇後的預期。</span></span><span class="entry-link">展開年表 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></span></a>
+    <a class="entry-card entry-rust" href="#questions"><span class="entry-emblem"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-scales"></use></svg></span><span class="entry-body"><b>待定設定</b><span>比較中沙人口與臺中盆地等議題的不同口徑。</span></span><span class="entry-link">比對各案 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg></span></a>
+  </div>
+</section>
+</div>
+<div id="app" hidden></div>
+<noscript><p>請開啟 JavaScript 以檢索各章、查看年表及放大地圖。</p></noscript>
+</main>
+<footer class="site-footer"><div><span class="footer-brand"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-compass"></use></svg> 世界觀圖誌</span><span>《中華民國世界觀設定》Ver. 4 <span aria-hidden="true">·</span> 第 114 輪</span></div><a href="https://github.com/Liu7389/worldbuilding-atlas">GitHub 原始碼 <span aria-hidden="true">↗</span></a></footer>
+<dialog class="map-dialog" id="map-dialog" aria-labelledby="dialog-map-title">
+<header><div><span class="section-tag">城市圖示</span><h2 id="dialog-map-title">東亞地形與城市</h2></div><button id="map-close" type="button" aria-label="關閉地圖"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"></use></svg></button></header>
+<div class="map-reader"><div class="large-map"><div class="map-sheet"><img src="./assets/atlas-map.svg" width="800" height="575" alt="東亞沿海四座城市示意"><div class="map-pins" aria-label="選取地圖上的城市"></div></div></div>
+<div class="map-city"><h3>查閱城市設定</h3><div class="city-tabs" aria-label="選擇城市"></div><div id="city-excerpt" aria-live="polite"></div></div></div>
+</dialog>
+</body>
+</html>

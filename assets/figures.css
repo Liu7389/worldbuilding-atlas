@@ -1,0 +1,52 @@
+.atlas-page .atlas-figure {
+  margin: 0 0 32px; padding: clamp(17px, 3vw, 34px);
+  border: 1px solid #bfcbba; border-radius: 8px; background: #f5f5ea; color: #233c33;
+  scroll-margin: 26px;
+}
+.atlas-figure figcaption {
+  display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid #d5dac9; margin-bottom: 22px; padding-bottom: 14px;
+}
+.atlas-figure .fig-eyebrow { margin: 0 0 4px; font-size: .76rem; letter-spacing: .15em; color: #526c58; }
+.atlas-figure figcaption h2 { margin: 0; font-size: clamp(1.22rem, 2vw, 1.6rem); }
+.atlas-figure .capital-figure-top, .atlas-figure .capital-figure-total {
+  margin-inline: auto; width: fit-content; text-align: center;
+}
+.atlas-figure .capital-figure-top { min-width: 126px; padding: 7px 20px; background: #2b4d3d; color: #fffbed; border-radius: 4px; }
+.atlas-figure .capital-figure-top strong { display: block; font-size: 1.48rem; }
+.atlas-figure .capital-figure-top small { font-size: .74rem; letter-spacing: .12em; }
+.atlas-figure .capital-figure-total { position: relative; margin-top: 17px; padding: 3px 14px; border: 1px solid #8aa08d; border-radius: 20px; background: #e3e9da; font-weight: 650; }
+.atlas-figure .capital-figure-total::before, .atlas-figure .capital-figure-total::after {
+  content: ""; position: absolute; left: 50%; height: 17px; border-left: 1px solid #748a77;
+}
+.atlas-figure .capital-figure-total::before { bottom: 100%; }
+.atlas-figure .capital-figure-total::after { top: 100%; }
+.atlas-figure .capital-branches { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; margin-top: 16px; border-top: 1px solid #94a390; padding-top: 14px; }
+.atlas-figure .capital-branches section { min-width: 0; padding: 14px; background: #fbfbf2; border: 1px solid #cbd4c2; border-radius: 5px; }
+.atlas-figure .capital-branches h3 { margin: 0; font-size: 1.08rem; }
+.atlas-figure .capital-branches p, .atlas-figure .fig-note { margin: 6px 0; font-size: .88rem; line-height: 1.66; color: #415847; }
+.atlas-figure :is(.rank-list, .ceremony-list) { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.atlas-figure .rank-list button, .atlas-figure .figure-switches button {
+  border: 1px solid #aaaf9b; border-radius: 4px; padding: 5px 9px; background: #fffef5; color: #294936; font: inherit; font-size: .88rem; cursor: pointer;
+}
+.atlas-figure .rank-list b { font-size: .78rem; margin-right: 5px; }
+.atlas-figure button[aria-pressed="true"] { background: #315640; color: #fff; border-color: #315640; }
+.atlas-figure .ceremony-list li { padding: 3px 10px; border: 1px dashed #929e87; border-radius: 3px; font-size: .9rem; }
+.atlas-figure .capital-branches .fig-choice { margin: 12px 0 0; color: #28452f; }
+.atlas-figure .fig-note { margin: 17px 0 0; }
+.atlas-figure .figure-switches { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 21px; }
+.atlas-figure .fig-scale { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 0; font: .76rem/1.5 monospace; color: #4b5d4f; border-bottom: 1px solid #a9b7a5; padding-bottom: 3px; }
+.atlas-figure .fig-scale span { white-space: nowrap; }
+.atlas-figure .fig-scale span:last-child { justify-self: end; }
+.atlas-figure .basin-row { margin: 16px 0; }
+.atlas-figure .basin-label { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
+.atlas-figure .basin-label strong { font-variant-numeric: tabular-nums; }
+.atlas-figure .fig-track { margin: 5px 0; background: #e2e6d6; border-radius: 2px; overflow: hidden; }
+.atlas-figure .fig-fill { display: block; height: 12px; background: #46775c; }
+.atlas-figure .fig-fill.fill-1 { background: repeating-linear-gradient(135deg,#b88e4e 0 6px,#a77f44 6px 9px); }
+.atlas-figure .basin-row small { color: #455947; }
+.atlas-figure button:focus-visible { outline: 3px solid #906822; outline-offset: 2px; }
+@media (max-width: 640px) {
+  .atlas-figure .capital-branches { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .atlas-figure .rank-list button, .atlas-figure .figure-switches button { min-height: 40px; }
+}
