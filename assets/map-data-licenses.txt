@@ -1,5 +1,16 @@
 世界與聯邦行政地圖｜地理資料來源與授權
 
+縣、市與區採《中華民國世界觀設定 Ver4(2)》第三、四章及作者補定的舊市核心、同名縣合併原則。2018 年縣市名錄見 modood / Administrative-divisions-of-China，統計時點為 2018-10-31。
+https://github.com/modood/Administrative-divisions-of-China/tree/31aaa3c31dc767a01f8f5e724c795f02f4540437/dist
+南昌東湖、灣里、新建參照 2016 年 OpenStreetMap 舊行政界及 2019 年市府區劃公告，沿共界對齊圖集底圖。這三區的衍生圖資依 ODbL 1.0 提供，可自 county-detail.js 的 AtlasCountyDetail.features 取得完整座標。
+© OpenStreetMap contributors — https://www.openstreetmap.org/copyright
+https://github.com/missinglink/osm-boundaries/tree/4b9b610f25ec3477683c8a203ed486ecdb8c9f9f
+https://opendatacommons.org/licenses/odbl/1-0/
+https://www.nc.gov.cn/ncszf/jrnc/201912/832f98c00ee54fffb9209388d8c4898e.shtml
+伊春縣、鐵力縣的朗鄉一帶依同一 OSM 快照的舊鐵力市（relation 2759276）及帶嶺區（relation 5647181）共界復原。衍生圖資依 ODbL 1.0 提供，座標見 inland-detail.js。
+https://www.openstreetmap.org/relation/2759276
+https://www.openstreetmap.org/relation/5647181
+
 大韓民國一級行政區（§0.1.2、§12.4、§12.7.4）
 南部 17 區採韓國統計廳（Statistics Korea, KOSTAT）2018 年普查行政界線，由 southkorea-maps 轉為 TopoJSON。來源註明可分享、改作（Free to share or remix）。圖集對共用邊界一併簡化，保留世宗、濟州及鬱陵島。獨島依 §12.5 另列韓日共管，未計入慶尚北道。
 https://github.com/southkorea/southkorea-maps/blob/master/kostat/2018/json/skorea-provinces-2018-topo.json

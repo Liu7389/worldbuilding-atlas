@@ -27,6 +27,7 @@
   const shapes = [...(window.ProvinceShapes || []), ...(window.MemberShapes || [])];
   function boundaryStyle(record,detail=false) {
     const q=String(record.quality || "");
+    if(record.referenceOnly)return {line:"#78868d",dash:"2 3",width:.75,tint:"#cdd4d9"};
     if(/待定|待裁|未定/.test(q+" "+(record.parent||"")))
       return {line:"#8c6481",dash:"7 3 1 3",width:detail?1:1.45,tint:"#e4cadb"};
     if(/聚落|歷史|測繪前|示意|粗略|地州分界參照/.test(q))
@@ -46,7 +47,7 @@
     ["members","構成國與聯邦直轄","#5c7251"],
     ["provinces","省區與地方行政區","#9a7956"],
     ["koreaAdmin","韓國一級行政區","#728592"],
-    ["detail","縣市與鄉鎮細界","#788679"],
+    ["detail","縣市與鄉鎮細界","#788679"],["localReference","現實地方行政參照","#87939c"],
     ["cities","首都與陪都","#9d4837"],
     ["places","城市、條約與省界地名","#837052"],
     ["islands","離島與邊域","#38757b"],
@@ -55,6 +56,7 @@
   ];
   const enabled = new Set(toggles.map(t => t[0]));
   enabled.delete("history");
+  enabled.delete("localReference");
   const presets = [
     ["all","聯邦全境",[70,6.9,138,55.3]], ["world","世界全圖",[-177,-54,177,77]],
     ["northeast","東北與哈桑",[116,39,136,53.9]],
@@ -81,19 +83,21 @@
   sourceLayers.detail="detail";
   sourceLayers.countryAdmin="koreaAdmin";
   typeLabels.countryAdmin="韓國一級行政區";
-  typeLabels.detail="地方細界";
+  typeLabels.detail="地方行政";
   const records=[], registry = new Map(), byName = new Map();
+  function indexValue(index,key,value){
+    if(!key)return;
+    const entries=index.get(key);
+    if(entries){if(!entries.includes(value))entries.push(value);}
+    else index.set(key,[value]);
+  }
   const clampNote = data => Array.isArray(data) ? data.join("、") : String(data || "");
   function addRecord(type, data, extra = {}) {
     const name = clampNote(data.name || data.capital);
     if (!name) return null;
     const rec = {...data, ...extra, name, type, key: type + "_" + records.length};
     rec.point = isPoint(coords(rec)) ? coords(rec) : null;
-    rec.phrase = normal([rec.name,rec.capital,rec.seat,rec.kind,rec.member,rec.parent,rec.ref,rec.note,rec.id,...(rec.aliases||[])].join(" "));
     records.push(rec);registry.set(rec.key,rec);
-    const alias = normal(name);
-    if (!byName.has(alias)) byName.set(alias,[]);
-    byName.get(alias).push(rec);
     return rec;
   }
   const countryRecords = new Map();
@@ -131,11 +135,6 @@
     if(!rec)return;
     if(type==="country")nationRecords.set(data.id,rec);
     else historyRecords.push(rec);
-    for(const name of data.aliases || []) {
-      const key=normal(name);
-      if(!byName.has(key))byName.set(key,[]);
-      byName.get(key).push(rec);
-    }
   }
   (canon.countries || []).forEach(row=>registerCountry(row,"country"));
   const korea=nationRecords.get("KOR");
@@ -162,6 +161,24 @@
       const r=addRecord("detail",{...feature,parent,province,lon:anchor[0],lat:anchor[1],
         kind:feature.kind || "地方行政區", note:feature.note || "", ref:feature.ref || ""});
       if(r)details.push(r);
+    }
+  }
+  const scopedName=(member,name)=>memberKey(member)+"/"+normal(name);
+  const detailNames=new Map();
+  for(const r of details)indexValue(detailNames,scopedName(r.member,r.name),r);
+  for(const unit of window.AtlasLocalAdministration?.units || []){
+    const key=scopedName(unit.member,unit.name);
+    // A municipal register entry and a polygon can describe the same jurisdiction.
+    const existing=divisions.get(key) || (detailNames.get(key)||[]).find(r=>!r.referenceOnly &&
+      (r.id===unit.id || r.parent===unit.parent && r.province===unit.province));
+    if(existing){
+      const aliases=[...new Set([...(existing.aliases||[]),...(unit.aliases||[])])];
+      const legacyIds=[...new Set([existing.id,...(existing.legacyIds||[]),...(unit.legacyIds||[])].filter(Boolean))];
+      Object.assign(existing,unit,{aliases,legacyIds});
+      if(isPoint(coords(existing)))existing.point=coords(existing);
+    }else{
+      const r=addRecord("detail",unit);
+      if(r?.rings?.length && r.bbox)details.push(r);
     }
   }
   const namedDistricts = [];
@@ -349,6 +366,81 @@
   (geo.waterLines || []).forEach(l=>draw("path",{d:pathData(l.lines,false),fill:"none",stroke:"#8dabaf","stroke-width":.85,opacity:.8,"vector-effect":"non-scaling-stroke"},gWater));
 
   const measureMap = () => ({w:viewport.clientWidth || 900,h:viewport.clientHeight || 540});
+  const byIdValue=new Map(), directoryNames=new Map(), adminChildren=new Map(), adminParent=new Map();
+  const adminTypes=new Set(["member","province","region","federal","detail","districtName","countryAdmin"]);
+  const directoryRecords=records.filter(r=>adminTypes.has(r.type));
+  for(const r of records){
+    for(const value of [r.id,...(r.legacyIds||[])])if(value!=null)indexValue(byIdValue,String(value),r);
+    for(const value of [r.name,r.sourceName,...(r.aliases||[])]){
+      if(r.type!=="countryAdmin" || value!=="韓國")indexValue(byName,normal(value),r);
+    }
+    if(r.referenceOnly)r.individualLayer="localReference";
+  }
+  for(const r of directoryRecords)indexValue(directoryNames,scopedName(r.member,r.name),r);
+  function directoryLookup(r,name){
+    const choices=(directoryNames.get(scopedName(r.member,name))||[]).filter(p=>p!==r && !p.referenceOnly && p.type!=="districtName");
+    if(choices.length===1)return choices[0];
+    return choices.find(p=>r.province && (p.province===r.province || p.name===r.province))
+      || choices.find(p=>divided.includes(p)) || null;
+  }
+  function pendingCounty(r){
+    return r.parentPending || (/縣轄市/.test(r.kind||"") && (!r.parent || r.parent===r.province || /待定|待裁|未定|未明/.test(r.parent)));
+  }
+  for(const r of directoryRecords){
+    if(r.type==="member" || r.type==="federal")continue;
+    if(r.kind==="特別市" && r.member==="中國本土" && ["石家莊市","幽州市"].includes(r.name))r.province="河北省";
+    let parent=r.type==="countryAdmin"?korea:null;
+    if(!parent && r.parentId)parent=(byIdValue.get(String(r.parentId))||[]).find(p=>p!==r && memberKey(r.member)===memberKey(p.member));
+    if(!parent && r.parent && r.parent!==r.name)parent=directoryLookup(r,r.parent);
+    if(!parent || pendingCounty(r)){
+      const nearest=[...(r.ancestorNames||[])].reverse().map(name=>directoryLookup(r,name)).find(p=>p && p.name!==r.province);
+      if(nearest)parent=nearest;
+    }
+    if(!parent && r.province && r.province!==r.name)parent=directoryLookup(r,r.province);
+    if(!parent && r.type==="districtName")parent=records.find(p=>p.type==="federal" && p.name===r.parent);
+    if(!parent && (["province","region"].includes(r.type) || r.parent && memberKey(r.parent)===memberKey(r.member)))parent=countryRecords.get(memberKey(r.member));
+    if(parent){indexValue(adminChildren,parent,r);adminParent.set(r,parent);}
+  }
+  function ancestry(r){
+    const seen=new Set([r]), parents=[];
+    let p=adminParent.get(r);
+    while(p && !seen.has(p)){parents.unshift(p);seen.add(p);p=adminParent.get(p);}
+    return parents;
+  }
+  for(const r of records){
+    const names=ancestry(r).map(p=>p.name);
+    r.address=[...new Set([r.member,...names,r.province,...(r.ancestorNames||[]),
+      r.parent!==r.name && !pendingCounty(r)?r.parent:null,r.name].filter(Boolean))];
+    const prefix=r.address.slice(0,-1).join("");
+    const routes=[r.name,r.sourceName,...(r.aliases||[])].filter(Boolean).map(name=>prefix+name);
+    r.phrase=normal([...routes, ...r.address, r.name,r.capital,r.seat,r.kind,r.ref,r.note,r.id,r.sourceName,
+      ...(r.aliases||[]),...(r.legacyIds||[]),...(r.legacyParents||[])].join(" "));
+  }
+  const selectedAreas=new Set();
+  const childBounds=new Map();
+  for(const area of details){
+    if(!area.bbox || area.referenceOnly)continue;
+    for(const p of ancestry(area)){
+      if(p.type!=="detail" && p.kind!=="特別市")continue;
+      const [w,s,e,n]=area.bbox, b=childBounds.get(p);
+      childBounds.set(p,b?[Math.min(w,b[0]),Math.min(s,b[1]),Math.max(e,b[2]),Math.max(n,b[3])]:[w,s,e,n]);
+    }
+  }
+  function collectAreas(unit){
+    selectedAreas.clear();
+    if(!unit || unit.referenceOnly)return;
+    const group=unit.type==="detail" || unit.kind==="特別市";
+    if(!group || unit.rings?.length)return;
+    const seen=new Set([unit]), stack=[unit];
+    while(stack.length){
+      for(const child of adminChildren.get(stack.pop())||[]){
+        if(seen.has(child) || child.referenceOnly)continue;
+        seen.add(child);
+        if(child.rings?.length)selectedAreas.add(child);
+        else stack.push(child);
+      }
+    }
+  }
   let dimensions=measureMap();
   const mapSize = () => dimensions;
   let view={cx:0,cy:0,width:1}, currentView="all", selected=null, frame=0, listLimit=45, moved=false;
@@ -441,9 +533,12 @@
   function drawDetails(box,z) {
     const [x,y,w,h]=box;
     const [west,north]=inverse(x,y), [east,south]=inverse(x+w,y+h);
-    const hits=enabled.has("detail") && z>=6 ? details.filter(r=>{
+    const show=(enabled.has("detail") || enabled.has("localReference")) &&
+      (z>=6 || selected?.type==="detail" || selectedAreas.size);
+    const hits=show?details.filter(r=>{
       const b=r.bbox;
-      return z>=(r.minZoom || 6) && b[0]<=east && b[2]>=west && b[1]<=north && b[3]>=south;
+      return isVisible(r) && (r===selected || selectedAreas.has(r) || z>=(r.minZoom || 6)) &&
+        b[0]<=east && b[2]>=west && b[1]<=north && b[3]>=south;
     }):[];
     const keep=new Set(hits);
     for(const [r,element] of visibleDetail) {
@@ -461,7 +556,7 @@
         draw("title",{},element,[r.parent,r.name].filter(Boolean).join(" · "));
         visibleDetail.set(r,element);
       }
-      element.classList.toggle("is-active",r===selected);
+      element.classList.toggle("is-active",r===selected || selectedAreas.has(r));
     }
     return hits;
   }
@@ -561,6 +656,11 @@
   const pinPriorities={capital:65,federal:63,pending:52,island:48,province:34,region:34,city:34,member:90};
   const fixedPins=records.filter(r=>r.type in pinPriorities)
     .flatMap(r=>pointEntries(r).map(e=>({...e,xy:project(...e.point),priority:pinPriorities[r.type]})));
+  const localLabels=directoryRecords.filter(r=>r.type==="detail" && !r.rings?.length && !r.referenceOnly).flatMap(r=>{
+    const bounds=r.bbox || childBounds.get(r);
+    const point=r.point || (bounds?[(bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2]:null);
+    return point?[{r,point,xy:project(...point)}]:[];
+  });
   const pinNodes=new Map();
   function annotate(box,unit,z,localDetails) {
     const [vx,vy,w,h]=box;
@@ -601,6 +701,12 @@
       pins.push(r===selected?{...e,priority:100}:e);
     });
     const sorted=[...pins].sort((a,b)=>a.priority-b.priority);
+    if(enabled.has("detail"))for(const {r,point,xy} of localLabels){
+      if((r===selected || z>=(r.labelZoom||8)) && inView(...xy)){
+        tag(point,r.name,{r,size:r===selected?13:11.5,bold:r===selected,color:r===selected?"#a04725":"#556a5c",
+          offsets:[[0,0],[0,14],[0,-13]]});
+      }
+    }
     if(showKorea(z)){
       if(korea?.point && inView(...project(...korea.point))){
         const [cx,cy]=project(...korea.point);
@@ -750,6 +856,7 @@
     renderInfo();requestDraw();
   }
   function markSelection() {
+    collectAreas(selected);
     paths.forEach((elements,key)=>elements.forEach(p=>p.classList.toggle("is-active",key===selected?.key)));
     document.querySelectorAll(".map-result[data-key]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.key===selected?.key)));
     document.querySelectorAll(".map-preset[data-view]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.view===currentView)));
@@ -757,14 +864,11 @@
   }
   function focusedView(r) {
     if(r.type==="territory" && r.bbox)return sizeBounds(r.bbox,1.2);
-    if(r.type==="districtName") {
-      const parent=(byName.get(normal(r.parent))||[]).find(x=>["region","federal"].includes(x.type));
+    const localBbox=r.bbox || childBounds.get(r);
+    if((r.type==="detail" || r.kind==="特別市") && localBbox)return sizeBounds(localBbox,1.32);
+    if((r.type==="detail" || r.type==="districtName") && !r.bbox && !r.point){
+      const parent=ancestry(r).reverse().find(p=>p.bbox || p.point || geometry.has(p.key));
       return parent?focusedView(parent):null;
-    }
-    if(r.type==="detail" && r.bbox) {
-      const f=sizeBounds(r.bbox,1.5);
-      f.width=Math.min(f.width,mapSize().w/(2**((r.minZoom||6)+.12)));
-      return f;
     }
     if(r.type==="country") {
       if(r.id==="ROC")return frameFor("all");
@@ -801,7 +905,7 @@
     selected=r;
     if(focus){const f=focusedView(r);if(f){view=f;currentView="";}}
     markSelection();
-    if(share)writeLink(new URLSearchParams({place:r.name,kind:r.type, ...(r.member ? {in:r.member} : {}),...(r.parent?{parent:r.parent}:{}),...(r.id?{id:r.id}:{})}));
+    if(share)writeLink(new URLSearchParams({place:r.name,kind:r.type, ...(r.member ? {in:r.member} : {}),...(r.parent?{parent:r.parent}:{}),...(r.province?{province:r.province}:{}),...(r.id?{id:r.id}:{})}));
     renderInfo();requestDraw();
   }
   function renderInfo() {
@@ -818,12 +922,16 @@
     node("h3",{},panel,r.name);
     const bits=[];
     if(r.member&&r.member!==r.name)bits.push("所屬　"+r.member);
-    if(r.parent && r.parent!==r.member)bits.push("上級　"+r.parent);
+    if(adminTypes.has(r.type) && r.address.length>1)bits.push("地理位置　"+r.address.filter(n=>n!==r.member).join(" → "));
+    if(pendingCounty(r))bits.push("直屬縣　待定");
+    else if(r.parent && r.parent!==r.member && r.parent!==r.name && !r.referenceOnly)bits.push("上級　"+r.parent);
     if(r.period)bits.push("年代　"+r.period);
     if(r.capital)bits.push("首都　"+r.capital);
     if(r.seat)bits.push("治所　"+r.seat);
     if(bits.length)node("p",{class:"info-affiliation"},panel,bits.join("　／　"));
     if(r.note)node("p",{},panel,clampNote(r.note));
+    if(r.referenceOnly)node("p",{class:"info-boundary"},panel,"現實地方行政參照。此圖形供地理對照，設定轄區請依行政名錄。");
+    if(r.sourceName && normal(r.sourceName)!==normal(r.name))node("p",{},panel,"圖資原名　"+r.sourceName);
     if(r.quality && r.type==="detail")node("p",{class:"info-boundary"},panel,r.quality);
     if(r.type==="countryAdmin"){
       if(r.quality)node("p",{class:"info-boundary"},panel,r.quality);
@@ -834,8 +942,7 @@
     }
     if(r.type==="country" && worldFeatures.get(r.id)?.note)node("p",{class:"info-boundary"},panel,worldFeatures.get(r.id).note);
     if(r.type==="detail"||r.type==="districtName") {
-      const possible=(byName.get(normal(r.parent))||[]).filter(p=>p!==r && p.member===r.member);
-      const parent=possible.find(p=>p.type==="province"||p.type==="region") || possible[0];
+      const parent=adminParent.get(r);
       const member=countryRecords.get(memberKey(r.member));
       const links=node("div",{class:"info-links"},panel);
       for(const destination of new Set([parent,member].filter(Boolean))) {
@@ -858,17 +965,19 @@
   }
   function renderList() {
     const list=byId("map-list");if(!list)return;list.replaceChildren();
-    const query=normal(byId("map-search")?.value);
-    const result=records.filter(r=>r.type!=="land" && (query ? r.phrase.includes(query):isVisible(r)));
+    const words=(byId("map-search")?.value||"").split(/[\s、／/→>·]+/).map(normal).filter(Boolean);
+    const query=words.join("");
+    const result=records.filter(r=>r.type!=="land" && (query ? words.every(w=>r.phrase.includes(w)):isVisible(r)));
     if(query)result.sort((a,b)=>{
-      const rank=r=>normal(r.name)===query?0:normal(r.name).startsWith(query)?1:normal(r.name).includes(query)?2:3;
+      const rank=r=>normal(r.name)===query?0:(r.aliases||[]).some(s=>normal(s)===query)?1:
+        normal(r.address.join("")).endsWith(query)?2:normal(r.name).startsWith(query)?3:normal(r.name).includes(query)?4:r.referenceOnly?6:5;
       return rank(a)-rank(b);
     });
     if(!result.length){node("p",{class:"map-empty"},list,"找不到相符地名。可縮短關鍵字，或開啟相關圖層。");return;}
     node("p",{class:"map-list-count"},list,query?"符合 "+result.length+" 筆":"顯示 "+result.length+" 筆地名");
     result.slice(0,listLimit).forEach(r=>{
       const btn=node("button",{type:"button",class:"map-result","data-key":r.key,"aria-pressed":String(r===selected)},list);
-      node("strong",{},btn,r.name);node("small",{},btn,[r.kind||typeLabels[r.type],r.parent||r.member,r.seat].filter((x,i,a)=>x&&x!==r.name&&a.indexOf(x)===i).join(" · "));
+      node("strong",{},btn,r.name);node("small",{},btn,[r.kind||typeLabels[r.type],r.address.slice(0,-1).join(" → "),pendingCounty(r)?"直屬縣待定":null,r.referenceOnly?"現實參照":null,r.seat].filter((x,i,a)=>x&&x!==r.name&&a.indexOf(x)===i).join(" · "));
       btn.addEventListener("click",()=>select(r,{focus:true}));
     });
     if(result.length>listLimit){
@@ -879,13 +988,18 @@
   const adminDirectory=byId("admin-directory");
   if(adminDirectory) {
     const ordered=new Intl.Collator("zh-Hant-TW",{numeric:true});
-    const units=[...countryRecords.values(),...divided,...details,...records.filter(r=>r.type==="federal")];
     const appendSelector=(choices,label,level,onPick)=>{
       const field=node("label",{class:"admin-picker","data-level":level},adminDirectory);
       node("span",{},field,label);
       const box=node("select",{"aria-label":label},field);
       node("option",{value:""},box,"請選擇");
-      for(const unit of choices)node("option",{value:unit.key},box,unit.name);
+      const groups=new Map();
+      for(const unit of choices){
+        const group=unit.referenceOnly?"現實地理參照":pendingCounty(unit)?"所屬縣待定":null;
+        if(group && !groups.has(group))groups.set(group,node("optgroup",{label:group},box));
+        const title=unit.kind==="特別市" && !unit.name.endsWith("特別市")?unit.name+"（特別市）":unit.name;
+        node("option",{value:unit.key},group?groups.get(group):box,title);
+      }
       box.addEventListener("change",()=>{
         for(const extra of adminDirectory.querySelectorAll("[data-level]")) {
           if(Number(extra.dataset.level)>level)extra.remove();
@@ -895,23 +1009,16 @@
       });
     };
     function addChildren(unit,level) {
-      if(level>4 || unit.type==="districtName")return;
-      let children;
-      if(unit===korea){
-        children=[...koreanDivisions];
-      }else if(unit.type==="member"){
-        children=divided.filter(r=>r.member===unit.name);
-      }else{
-        children=details.filter(r=>r!==unit && r.member===unit.member &&
-          (r.parent===unit.name || (r.province===unit.name && unit.type!=="detail")));
-        const knownNames=namedDistricts.filter(r=>r.member===unit.member && r.parent===unit.name);
-        if(knownNames.length)children=knownNames;
-      }
+      let children=[...(adminChildren.get(unit)||[])];
+      // Some cities have named districts but no village-to-district assignment.
+      // Keep the village references searchable without implying direct governance.
+      const named=children.filter(c=>c.type==="districtName");
+      if(named.length)children=named;
       if(!children.length)return;
       children.sort((a,b)=>ordered.compare(a.name,b.name));
-      appendSelector(children,unit===korea?"韓國一級行政區":level===1?"省區、直轄市或地方單位":"下轄行政區",level,addChildren);
+      appendSelector(children,unit===korea?"韓國一級行政區":level===1?"省區、直轄市或地方單位":"行政區與地理名錄",level,addChildren);
     }
-    const top=units.filter(r=>r.type==="member"||r.type==="federal");
+    const top=directoryRecords.filter(r=>r.type==="member"||r.type==="federal");
     if(korea && koreanDivisions.length)top.push(korea);
     appendSelector(top,"構成國、聯邦直轄或國家",0,addChildren);
   }
@@ -962,7 +1069,7 @@
   }));
   const credits=byId("map-credits");
   const creditEntries=[...(globe.credits || []),...(geo.credits || []),...(window.MemberShapeCredits || []),...(window.ProvinceShapeCredits || []),...(window.AtlasNortheastBoundaries?.credits || []),...(window.AtlasCountyDetail?.credits || []),...(window.AtlasMemberDetail?.credits || []),...(window.AtlasInlandDetail?.credits || [])];
-  creditEntries.push(...(window.AtlasKoreaAdmin?.credits || []));
+  creditEntries.push(...(window.AtlasKoreaAdmin?.credits || []),...(window.AtlasLocalAdministration?.credits || []));
   const seenCredits=new Set();
   if(credits)creditEntries.forEach(c=>{
     if(!c.label)return;
@@ -1081,15 +1188,27 @@
   function applyLink() {
     const params=new URLSearchParams(location.hash.slice(1));
     setPreset(params.get("view") || "all",false);
-    if(params.has("place")){
-      const choices=byName.get(normal(params.get("place")))||[];
-      const rec=choices.find(r=>(!params.get("kind")||r.type===params.get("kind")) && (!params.get("in")||r.member===params.get("in"))
-        && (!params.get("parent")||r.parent===params.get("parent")) && (!params.get("id")||r.id===params.get("id"))) || choices[0];
-      if(rec)select(rec,{focus:true,share:false});
+    const place=normal(params.get("place")), id=params.get("id");
+    if(!place && !id)return;
+    const member=params.get("in"), parent=normal(params.get("parent")), province=normal(params.get("province")), kind=params.get("kind");
+    const scope=r=>(!member || memberKey(r.member)===memberKey(member)) &&
+      (!province || normal(r.province)===province || r.address.some(n=>normal(n)===province));
+    const exactId=id?(byIdValue.get(id)||[]).filter(r=>!member || memberKey(r.member)===memberKey(member)):[];
+    let matches=exactId.length?exactId:(byName.get(place)||[]).filter(scope);
+    // A stable ID survives renamed units and changed parents. For old links
+    // without an ID, require matching context before choosing between homonyms.
+    if(matches.length!==1 || !exactId.length){
+      matches=matches.filter(r=>(!kind || r.type===kind) &&
+        (!parent || [r.parent,...(r.legacyParents||[])].some(p=>normal(p)===parent)));
+      if(matches.length>1){
+        const exact=matches.filter(r=>normal(r.name)===place);
+        if(exact.length)matches=exact;
+      }
     }
+    if(matches.length===1)select(matches[0],{focus:true,share:false});
   }
   window.addEventListener("hashchange",()=>{
-    if(!location.hash || /^#(?:place|view)=/.test(location.hash))applyLink();
+    if(!location.hash || /^#(?:place|view|id)=/.test(location.hash))applyLink();
   });
   window.AtlasWorldMap={getView:()=>lastView && {...lastView,center:[...lastView.center]}};
   // Export clones the SVG. Commit an in-flight camera move before it reads the SVG and scale.
