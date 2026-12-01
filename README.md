@@ -19,6 +19,7 @@
 | 項目 | 在圖誌中查看 |
 | --- | --- |
 | 南京市句容區 | 作者確認句容改稱區。「句容市」保留為舊名，可在[行政地圖](https://liu7389.github.io/worldbuilding-atlas/map.html#place=句容區)搜尋。 |
+| 藏南 | 達旺、墨金、都登納入中華民國西藏構成國。江波至波木多一帶的國界以虛線推繪。可開啟[河谷近圖](https://liu7389.github.io/worldbuilding-atlas/map.html#view=tsangpo)，或查閱 [A3 圖集第 13 頁](https://liu7389.github.io/worldbuilding-atlas/downloads/federal-atlas.pdf#page=13)。 |
 | 六合、當塗、和縣 | 原六合依滁河劃分。當塗北部、和縣東部歸南京，新界線以虛線表示。當塗南部、和縣西部各自保留待定歸屬。詳見 [A3 圖集第 12 頁](https://liu7389.github.io/worldbuilding-atlas/downloads/federal-atlas.pdf#page=12)。 |
 | 省市制度與人口 | [第 3 章](https://liu7389.github.io/worldbuilding-atlas/#chapter/3)列出七普重算的 28 個省區、12 個直轄市，以及三座特別市的地位。 |
 | 中沙與潮汕 | 中沙不計入中國本土人口、不占國大席次。八國小計 7.14 億的全聯邦統計口徑，以及潮汕單獨或加客家的 2,300 萬估計，分別見[待定設定](https://liu7389.github.io/worldbuilding-atlas/#questions)與[第 8 章](https://liu7389.github.io/worldbuilding-atlas/#chapter/8)。 |

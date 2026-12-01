@@ -70,6 +70,7 @@
     ["all","聯邦全境",[70,6.9,138,55.3]], ["world","世界全圖",[-177,-54,177,77]],
     ["northeast","東北與哈桑",[116,39,136,53.9]],
     ["korea","韓國全境",[124.0,32.9,131.15,43.1]],
+    ["southtibet","藏南邊界",[91.3,26.90,97.6,29.65]], ["tsangpo","墨金、都登與河谷國界",[94.62,28.65,95.01,29.09]],
     ["west","西部邊疆",[70,26,100.3,50.8]], ["nanjing","南京與江淮",[115.8,29.6,122.5,33.8]],
     ["taiwan","臺澎金馬",[117.7,21.2,123.1,26.9]], ["hkmo","港澳",[113.33,21.95,114.62,22.66]],
     ["zhongsha","中沙",[112.5,14.7,115.2,17.4]], ["southsea","南海諸島",[109,7,119,21.5]]
@@ -235,6 +236,7 @@
   const gDetail=draw("g",{"aria-label":"縣市與鄉鎮細界"},root);
   const gWater = draw("g",{"pointer-events":"none"},root);
   const gMemberLine = draw("g",{"pointer-events":"none"},root);
+  const gTreaties = draw("g",{"pointer-events":"none","aria-label":"藏南推定國界"},root);
   const gGrid = draw("g",{"pointer-events":"none"},root);
   const gPins = draw("g",{},root);
   const gLabels = draw("g",{},root);
@@ -258,6 +260,12 @@
       if(segment.note)draw("title",{},line,segment.note);
     }
     return group;
+  }
+  for (const points of geo.treatyBoundaries || []) {
+    const d = pathData([points], false);
+    const attrs = {d, fill:"none", "vector-effect":"non-scaling-stroke"};
+    draw("path",{...attrs,stroke:"#f8f4de","stroke-width":2.8},gTreaties);
+    draw("path",{...attrs,stroke:"#80513d","stroke-width":1.65,"stroke-dasharray":"5 3"},gTreaties);
   }
   function storeRings(r,rings) {
     if(!r || !rings?.length) return;
@@ -398,7 +406,10 @@
     if(clip && s.boundarySegments?.length)drawSegments(clippedGroup(provinceLines,provinceLineGroups,clip),s.boundarySegments);
   }
   (geo.lakes || []).forEach(l=>draw("path",{d:pathData(l.rings),fill:"#b7cfcc",stroke:"#9fbab5","stroke-width":.4,"vector-effect":"non-scaling-stroke"},gWater));
-  (geo.waterLines || []).forEach(l=>draw("path",{d:pathData(l.lines,false),fill:"none",stroke:"#8dabaf","stroke-width":.85,opacity:.8,"vector-effect":"non-scaling-stroke"},gWater));
+  (geo.waterLines || []).forEach(l=>{
+    const valley=l.name==="雅魯藏布江下游（西昂河）";
+    draw("path",{d:pathData(l.lines,false),fill:"none",stroke:valley?"#517e89":"#8dabaf","stroke-width":valley?1.45:.85,opacity:.8,"vector-effect":"non-scaling-stroke"},gWater);
+  });
 
   const measureMap = () => ({w:viewport.clientWidth || 900,h:viewport.clientHeight || 540});
   const byIdValue=new Map(), directoryNames=new Map(), adminChildren=new Map(), adminParent=new Map();
@@ -608,7 +619,7 @@
   }
   function zoomLevel(){return Math.log2(mapSize().w/view.width);}
   function boundedWidth(width){return bound(width,mapSize().w/2**19,WORLD*1.14);}
-  function basemap(){return basemapOverride || (zoomLevel()>=10?"osm":"atlas");}
+  function basemap(){return basemapOverride || (currentView!=="tsangpo" && zoomLevel()>=10?"osm":"atlas");}
   const tileImages=new Map();
   let tileTimer=0, tileSignature="", tileLoaded=0, streetPaint=false;
   const overlayStyles=[
@@ -865,6 +876,12 @@
       if(r===selected && r.mapLabel)continue;
       if(z>=(r.labelZoom || 9) || r===selected)tag(r.point,r.mapLabel||r.name,{r,color:"#637368",size:11,offsets:[[0,0],[0,13]]});
     }
+    if(currentView==="tsangpo" || currentView==="southtibet"){
+      const valley=currentView==="tsangpo";
+      if(enabled.has("members") || enabled.has("countries"))tag(valley?[94.70,29.025]:[92.70,28.95],"中華民國・西藏",{color:"#61445e",size:13,bold:true});
+      if(enabled.has("countries"))tag(valley?[94.97,28.704]:[93.72,26.94],"印度",{color:"#535944",size:13,bold:true});
+    }
+    if(z>=8)tag([94.91543,28.82099],"雅魯藏布江（西昂河）",{color:"#356774",size:11,offsets:[[0,-8],[0,16],[0,-22]]});
     if(z>=3 && z<9)areas.forEach(([t,x,y],i)=>{if(i===5&&zoom<3)return;tag([x,y],t,{color:"#638691",size:zoom>5?12:14,offsets:[[0,0],[0,15]]});});
   }
   function paint() {
@@ -883,6 +900,7 @@
     gMember.style.display=gMemberLine.style.display=enabled.has("members")?"":"none";
     gMember.style.pointerEvents=z<3.5 && currentView==="world"?"none":"";
     gProvince.style.display=enabled.has("provinces") && z>=3.6?"":"none";
+    gTreaties.style.display=enabled.has("countries") || enabled.has("members") || (z>=3.6 && enabled.has("provinces")) ? "" : "none";
     requestTiles(box,z);renderGrid(box,unit);
     annotate(box,unit,z,drawDetails(box,z));
     const name=presets.find(p=>p[0]===currentView)?.[1]||"自訂視域";
@@ -935,6 +953,7 @@
       const bbox=f?.focus || f?.focusBounds || local[r.id] || getBounds(r) || anchorBounds;
       if(Array.isArray(bbox) && bbox.length===4)return sizeBounds(bbox,1.2);
     }
+    if (r.focusBounds) return sizeBounds(r.focusBounds,1.12);
     let b=getBounds(r);
     if(r.type==="member" && ["香港","澳門"].includes(memberKey(r.name)))b=null;
     const xinjiangDivision=memberKey(r.member)==="新疆" && ["province","region"].includes(r.type);
@@ -968,7 +987,7 @@
       node("p",{},panel,"點選國家、省域或地名，查閱設定與原稿節號。放大後可查看縣界與街道。");
       return;
     }
-    node("span",{class:"info-kind"},panel,[typeLabels[r.type],r.kind].filter((x,i,a)=>x&&a.indexOf(x)===i).join(" · "));
+    node("span",{class:"info-kind"},panel,[r.kind==="推定國界" || r.kind==="藏南界線定位地名" ? null : typeLabels[r.type],r.kind].filter((x,i,a)=>x&&a.indexOf(x)===i).join(" · "));
     node("h3",{},panel,r.name);
     const bits=[];
     if(r.member&&r.member!==r.name)bits.push("所屬　"+r.member);
