@@ -162,6 +162,10 @@
   const details=[];
   for(const dataset of [window.AtlasCountyDetail,window.AtlasMemberDetail,window.AtlasInlandDetail]) {
     for(const feature of dataset?.features || []) {
+      if(feature.pointOnly && isPoint(coords(feature))) {
+        addRecord("detail",feature);
+        continue;
+      }
       if(!feature.bbox || !feature.rings?.length)continue;
       const [w,s,e,n]=feature.bbox;
       const anchor=isPoint(coords(feature)) ? coords(feature) : feature.center || [(w+e)/2,(s+n)/2];
@@ -718,6 +722,35 @@
     const point=r.point || (bounds?[(bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2]:null);
     return point?[{r,point,xy:project(...point)}]:[];
   });
+  const authorityGroups = window.AtlasCityAuthorities?.groups || [];
+  const authorityCities = new Map(authorityGroups.map(group => [group.name, []]));
+  const authorityIndex = new Set();
+  const allAuthorityCities = [];
+  for (const record of directoryRecords) {
+    const groups = window.AtlasCityAuthorities?.classify(record) || [];
+    const identity = scopedName(record.member,record.name);
+    if (!groups.length || authorityIndex.has(identity)) continue;
+    const bbox = record.bbox || childBounds.get(record);
+    const point = record.point || (bbox && [(bbox[0]+bbox[2])/2, (bbox[1]+bbox[3])/2]);
+    authorityIndex.add(identity);
+    const entry={record, point};
+    allAuthorityCities.push(entry);
+    for (const group of groups) authorityCities.get(group).push(entry);
+  }
+  authorityCities.set("all-cities",allAuthorityCities);
+  const authorityColors = new Map(authorityGroups.map(group=>[group.name,group.color]));
+  function markerColor(record) {
+    if (authorityFilter!=="all-cities") return authorityColors.get(authorityFilter);
+    const groups=window.AtlasCityAuthorities.classify(record);
+    const rank=["特別市","政令指定都市","中核市","省轄市"].find(group=>groups.includes(group));
+    return authorityColors.get(rank);
+  }
+  let authorityFilter = "";
+  let markedCities = new Set();
+  function hasAuthorityPin(record) {
+    const city = record.name.replace(/市$/, "") + "市";
+    return markedCities.has(scopedName(record.member,city));
+  }
   const pinNodes=new Map();
   function annotate(box,unit,z,localDetails) {
     const [vx,vy,w,h]=box;
@@ -747,9 +780,22 @@
         return;
       }
     }
+    if (authorityFilter) {
+      for (const {record, point} of authorityCities.get(authorityFilter)) {
+        if (!point) continue;
+        const [cx,cy] = project(...point);
+        if (!inView(cx,cy)) continue;
+        const color = markerColor(record);
+        const pin = draw("circle", {cx,cy,r:4.4*unit,fill:color,stroke:"#fffaf0","stroke-width":1.5,
+          "vector-effect":"non-scaling-stroke","data-key":record.key,cursor:"pointer"}, gLabels);
+        draw("title", {}, pin, record.name+" · "+record.kind);
+        tag(point,record.name,{r:record,color,bold:true,size:12,offsets:[[0,-7],[0,16],[0,27]]});
+      }
+    }
     const pins=[];
     fixedPins.forEach(e=>{
       const {r,xy}=e;
+      if (authorityFilter && hasAuthorityPin(r)) return;
       if(!isVisible(r) || !inView(...xy) || (r.type==="member" && (r!==selected || geometry.has(r.key))))return;
       if(z<3.5 && !domesticView && r!==selected && r.type!=="federal")return;
       if(z<4.2 && r!==selected && !["capital","federal"].includes(r.type) && (!domesticView||W<620))return;
@@ -762,9 +808,12 @@
       tag(selected.point,selected.mapLabel,{r:selected,color:"#824a32",size:12,bold:true,offsets:[[0,0],[0,-14],[0,14]]});
     }
     if(enabled.has("detail"))for(const {r,point,xy} of localLabels){
+      if (authorityFilter && hasAuthorityPin(r)) continue;
       if((r===selected || z>=(r.labelZoom||8)) && inView(...xy)){
+        if(r.pointOnly)draw("circle",{cx:xy[0],cy:xy[1],r:2.5*unit,fill:"#526d62",stroke:"#fffaf0","stroke-width":1,
+          "vector-effect":"non-scaling-stroke","data-key":r.key,cursor:"pointer"},gLabels);
         tag(point,r.name,{r,size:r===selected?13:11.5,bold:r===selected,color:r===selected?"#a04725":"#556a5c",
-          offsets:[[0,0],[0,14],[0,-13]]});
+          offsets:r.pointOnly?[[0,-6],[0,16]]:[[0,0],[0,14],[0,-13]]});
       }
     }
     if(showKorea(z)){
@@ -1055,7 +1104,8 @@
     const list=byId("map-list");if(!list)return;list.replaceChildren();
     const words=(byId("map-search")?.value||"").split(/[\s、／/→>·]+/).map(normal).filter(Boolean);
     const query=words.join("");
-    const result=records.filter(r=>r.type!=="land" && (query ? words.every(w=>r.phrase.includes(w)):isVisible(r)));
+    const pool=authorityFilter ? authorityCities.get(authorityFilter).map(entry=>entry.record) : records;
+    const result=pool.filter(r=>r.type!=="land" && (query ? words.every(w=>r.phrase.includes(w)) : authorityFilter || isVisible(r)));
     if(query)result.sort((a,b)=>{
       const rank=r=>normal(r.name)===query?0:(r.aliases||[]).some(s=>normal(s)===query)?1:
         normal(r.address.join("")).endsWith(query)?2:normal(r.name).startsWith(query)?3:normal(r.name).includes(query)?4:r.referenceOnly?6:5;
@@ -1147,6 +1197,33 @@
     const s=node("i",{class:"layer-swatch","aria-hidden":"true"},b);s.style.background=colorFor(r.name);
     node("span",{},b,r.name);b.addEventListener("click",()=>select(r,{focus:true}));
   });
+  const searchField=byId("map-search")?.closest(".search-field");
+  if (searchField && authorityGroups.length) {
+    const label=node("label",{class:"admin-picker",for:"city-authority-filter"});
+    node("span",{},label,"城市隸屬與權限");
+    const control=node("select",{id:"city-authority-filter"},label);
+    node("option",{value:""},control,"全部地名");
+    node("option",{value:"all-cities"},control,"所有分級城市（"+allAuthorityCities.length+"）");
+    for (const group of authorityGroups) {
+      node("option",{value:group.name},control,group.name+"（"+authorityCities.get(group.name).length+"）");
+    }
+    const colors=node("div",{class:"authority-key",hidden:"", "aria-label":"城市位階圖例"});
+    for (const group of authorityGroups) {
+      const legend=node("span",{class:"map-country-key"},colors);
+      const swatch=node("i",{class:"layer-swatch","aria-hidden":"true"},legend);
+      swatch.style.background=group.color;
+      node("span",{},legend,group.name);
+    }
+    searchField.before(label, colors);
+    control.addEventListener("change",()=>{
+      authorityFilter=control.value;
+      colors.hidden=authorityFilter!=="all-cities";
+      markedCities=new Set((authorityCities.get(authorityFilter) || []).map(({record})=>scopedName(record.member,record.name)));
+      listLimit=45;
+      renderList();
+      requestDraw();
+    });
+  }
   const countriesPanel=byId("map-countries");
   if(countriesPanel)for(const r of nationRecords.values()) {
     const b=node("button",{type:"button",class:"country-index-entry","data-key":r.key,"aria-pressed":"false"},countriesPanel,r.name);

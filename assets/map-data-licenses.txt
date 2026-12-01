@@ -160,7 +160,7 @@ SOFTWARE.
 
 第 113 輪縣界重建與精度說明
 
-原六合區沿滁河河道裁分。當塗、和縣依鄉鎮地理參照重建，線位為推定，兩縣的條目說明各自的取界方法。舊統計管理區依縣區舊界、代管沿革與村鎮位置重建。部分來源的年份、河岸外緣或行政邊界精度不同，近似切線與舊屬推論均另作註記。東北各省的重建依據見逐縣條目，宜蘭二城、四城採範圍示意。
+原六合區沿滁河河道裁分。當塗、和縣依鄉鎮地理參照重建，線位為推定，兩縣的條目說明各自的取界方法。舊統計管理區依縣區舊界、代管沿革與村鎮位置重建。部分來源的年份、河岸外緣或行政邊界精度不同，近似切線與舊屬推論均另作註記。東北各省的重建依據見逐縣條目，宜蘭二城、四城採地名點位；原頭城鎮、礁溪鄉的外框可在現實地方行政參照圖層查看。東澳鄉併入原蘇澳鎮東澳里，依國土測繪中心村界裁切。
 
 OpenStreetMap 衍生界線依 ODbL 1.0 提供。完整裁分座標可在 assets/county-detail.js 中的 AtlasCountyDetail.features 取得，各地段的研究依據列於 AtlasCountyDetail.credits。以現實行政圖查核的鎮屬資料用於重建推定線，公開地圖的虛線與對應面可由同一檔案讀取。
 
@@ -245,3 +245,14 @@ https://www.naturalearthdata.com/about/terms-of-use/
 https://github.com/SpocWiki/Asia-China/blob/main/provinces~China/Tibet/Rivers~Xizang/River~Dihang.geoJson
 聚落位置參照 © OpenStreetMap contributors（ODbL 1.0）。
 https://www.openstreetmap.org/copyright
+
+第 120 輪設區圖層
+東莞莞城、水鄉、埔田、虎門、塘廈五區採用 Eddie He 的 32 鎮街 GeoJSON（https://github.com/eddiehe99/dongguan-map/blob/main/441900.geojson），按 §3.7.4 的推論組合合併，裁至本圖既有東莞市界並簡化。來源專案列明東莞市 POI 資料及 zhangyu9609/echarts-mapJson；版本及座標基準未註明，河岸、市郊與本圖的縣界有差異。松山湖未單列，保留地名點。來源專案的 MIT 授權全文保存在 township-borders.js。
+幽州大廠回族區、香河區沿用本專案既有 131028、131024 縣界，沿用原底圖的來源與授權。區名屬設定推論。
+其餘設區點位對應同名鄉鎮、市區或地標，取中文維基百科地理條目的座標事實。位置欄註明定位所據地名；街鎮分屬未定時可共用市區點。
+
+宜蘭地名點位：二城以國家文化記憶庫「宜蘭縣頭城鎮二城國民小學」所載座標定位。四城、頭城及礁溪各以同名臺鐵車站定位，地名點位只用於讀圖。
+https://tcmb.culture.tw/zh-tw/detail?id=2216153&indexCode=Culture_Place
+
+天山省界參照 NOAA 半度地形網格（R oce 套件的 topoWorld 資料）；沿山帶概繪，端部與分支為示意。川渝湘、沅澧及大小洋山沿用本圖上列的 CTAmap 縣區或島嶼底界。
+https://dankelley.github.io/oce/reference/topoWorld.html

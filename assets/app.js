@@ -289,7 +289,7 @@
           el("p", {}, detail.text), refButton(detail.ref)))));
       if (ch.id === 3) {
         page.append(el("section", {class:"section-index"}, el("h2", {}, "省區與直轄市人口"),
-          el("p", {}, "以 2020 年第七次人口普查為底，按改組後轄域重算。上海 2,000 萬、南京 800 萬為指定值，其餘按約 0.47 倍縮放。渝西與渝東南約 640 萬人已計入中國本土，省屬待定。"),
+          el("p", {}, "以 2020 年第七次人口普查為底，按改組後轄域重算。上海 2,000 萬、南京 800 萬為指定值，其餘按約 0.47 倍縮放。重慶納入江津、璧山後約 590 萬。渝東南六地分歸四川與湖南，四川約 4,700 萬、湖南約 2,850 萬。中國本土人口表已無待歸屬地區。"),
           el("div", {class:"population-tables"}, populationTable("中國本土 28 個省及自治區", data.population.provinces),
             populationTable("中國本土 11 個直轄市及聯邦直轄中沙市", data.population.cities)), refButton("§3.6")));
       }
