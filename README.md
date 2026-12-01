@@ -10,9 +10,19 @@
 
 設定已寫明改隸時，地圖依公開地理資料合併或分割相應單位。部分新設行政區只有名稱與所在地，地圖使用聚落、歷史界或局部參照，詳情列在該地條目。[地理資料與授權](https://liu7389.github.io/worldbuilding-atlas/assets/map-data-licenses.txt)
 
-本圖誌整理小說《中華民國世界觀設定》Ver. 4 第 114 輪。世界於 2018 年創立，故事於 2033 年開篇。網站收錄 15 章與 114 個主節的索引、世界年表、八個構成國、城市位置示意及待裁定的設定。
+本圖誌整理小說《中華民國世界觀設定》Ver. 4 第 113 輪。世界於 2018 年創立，故事於 2033 年開篇。網站收錄 15 章與 114 個主節的索引、世界年表、八個構成國、城市位置示意及待裁定的設定。
 
 在網站按 `/` 搜尋關鍵字或節號。點選節號後可自行選取本機 Markdown 設定稿，直接閱讀該節。檔案內容只在目前的瀏覽器分頁內處理。
+
+## 本版校訂
+
+| 項目 | 在圖誌中查看 |
+| --- | --- |
+| 南京市句容區 | 作者確認句容改稱區。「句容市」保留為舊名，可在[行政地圖](https://liu7389.github.io/worldbuilding-atlas/map.html#place=句容區)搜尋。 |
+| 六合、當塗、和縣 | 原六合依滁河劃分。當塗北部、和縣東部歸南京，新界線以虛線表示。當塗南部、和縣西部各自保留待定歸屬。詳見 [A3 圖集第 12 頁](https://liu7389.github.io/worldbuilding-atlas/downloads/federal-atlas.pdf#page=12)。 |
+| 省市制度與人口 | [第 3 章](https://liu7389.github.io/worldbuilding-atlas/#chapter/3)列出七普重算的 28 個省區、12 個直轄市，以及三座特別市的地位。 |
+| 中沙與潮汕 | 中沙不計入中國本土人口、不占國大席次。八國小計 7.14 億的全聯邦統計口徑，以及潮汕單獨或加客家的 2,300 萬估計，分別見[待定設定](https://liu7389.github.io/worldbuilding-atlas/#questions)與[第 8 章](https://liu7389.github.io/worldbuilding-atlas/#chapter/8)。 |
+| 交通及社會制度 | 鐵路安檢撤除時程見[第 0 章](https://liu7389.github.io/worldbuilding-atlas/#chapter/0)。教育、宗教基本法與都市更新見[第 10 章](https://liu7389.github.io/worldbuilding-atlas/#chapter/10)。國鐵經營、售票與高鐵通勤圈見[第 11 章](https://liu7389.github.io/worldbuilding-atlas/#chapter/11)。 |
 
 ## 專案結構
 

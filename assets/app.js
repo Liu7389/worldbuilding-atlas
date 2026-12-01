@@ -196,7 +196,7 @@
       { chapter: 2, key: "capitals", title: "正都、陪都與緊急繼承順位", ref: "§1.5.5、§2.2、§2.6",
         text: "南京是正都。十一座陪都中，七個構成國首都依序列入緊急繼承名單。北京、長安、廣州、重慶保有陪都地位。" },
       { chapter: 13, key: "basin", title: "臺中盆地的兩種面積口徑", ref: "§12.3、§13.1、§13.8.2",
-        text: "比較 760 與 900 平方公里兩案，以及全島平地占比 62.2% 與 62.5% 的差異，盆地量測範圍仍待裁定。" },
+        text: "比較原稿所列的「主世界兩倍」與地貌表的約 900 平方公里。地貌表另列全島平地占比約 62.5%。" },
     ];
 
     function capitalDiagram() {
@@ -231,8 +231,8 @@
 
     function basinDiagram() {
       const scenarios = [
-        { label: "按主世界兩倍", area: 760, share: 62.2, plain: "24,100" },
-        { label: "按現行地貌表", area: 900, share: 62.5, plain: "24,240" },
+        { label: "按主世界兩倍", area: 380 * 2, areaText: "約 380 km² × 2", share: null },
+        { label: "按現行地貌表", area: 900, areaText: "約 900 km²", share: 62.5 },
       ];
       const plot = el("div", { class: "basin-plot", "aria-live": "polite" });
       const buttons = [];
@@ -244,11 +244,12 @@
         scenarios.forEach((s, i) => {
           const n = isArea ? s.area : s.share;
           const fill = el("i", { class: "fig-fill fill-" + i });
-          fill.style.width = (isArea ? n / 10 : n) + "%";
+          const detail = s.share === null ? "原稿未列此口徑的全島平地占比。" : "表列全島平地約 24,240 km²，占本島約 62.5%。";
+          if (n !== null) fill.style.width = (isArea ? n / 10 : n) + "%";
           plot.append(el("div", { class: "basin-row" },
-            el("div", { class: "basin-label" }, el("b", {}, s.label), el("strong", {}, n + (isArea ? " km²" : "%"))),
-            el("div", { class: "fig-track", "aria-hidden": true }, fill),
-            el("small", {}, "盆地 " + s.area + " km² · 全島平地 " + s.plain + " km²（" + s.share + "%）")));
+            el("div", { class: "basin-label" }, el("b", {}, s.label), el("strong", {}, isArea ? s.areaText : n === null ? "原稿未列" : "約 " + n + "%")),
+            n === null ? null : el("div", { class: "fig-track", "aria-hidden": true }, fill),
+            el("small", {}, detail)));
         });
       }
       const switches = el("div", { class: "figure-switches", role: "group", "aria-label": "比較指標" },
@@ -259,13 +260,22 @@
         }));
       setMetric("area");
       return el("div", { class: "basin-diagram" }, switches, plot, el("p", { class: "fig-note" },
-        "兩案均以本島 38,775 km² 為分母，僅替換臺中盆地一列。面積較大的一案增加 140 km² 平地，文內四捨五入後占比相差 0.3 個百分點。"));
+        "§13.8.2 以主世界的兩倍描述臺中盆地，§13.1.1 的地貌表另列約 900 km²。兩處口徑待作者確認。"));
     }
 
     function chapterFigure(f) {
       return el("figure", { class: "atlas-figure", id: "figure-" + f.key, tabindex: "-1" },
         el("figcaption", {}, el("div", {}, el("p", { class: "fig-eyebrow" }, "設定圖解"), el("h2", {}, f.title)), refButton(f.ref)),
         f.key === "capitals" ? capitalDiagram() : basinDiagram());
+    }
+
+    function populationTable(label, rows) {
+      const fmt = new Intl.NumberFormat("zh-Hant-TW");
+      return el("table", {class:"member-table"},
+        el("caption", {}, label),
+        el("thead", {}, el("tr", {}, el("th", {scope:"col"}, "行政區"), el("th", {scope:"col"}, "人口（萬人）"))),
+        el("tbody", {}, rows.map(([name, value]) =>
+          el("tr", {id:"population-" + name, tabindex:"-1"}, el("th", {scope:"row"}, name), el("td", {}, fmt.format(value))))));
     }
 
     function chapterPage(ch) {
@@ -277,6 +287,12 @@
         el("article", { class: "detail-card", id: "entry-" + i, tabindex: "-1" },
           el("span", { class: "detail-no" }, pad(i + 1)), el("h2", {}, detail.label),
           el("p", {}, detail.text), refButton(detail.ref)))));
+      if (ch.id === 3) {
+        page.append(el("section", {class:"section-index"}, el("h2", {}, "省區與直轄市人口"),
+          el("p", {}, "以 2020 年第七次人口普查為底，按改組後轄域重算。上海 2,000 萬、南京 800 萬為指定值，其餘按約 0.47 倍縮放。渝西與渝東南約 640 萬人已計入中國本土，省屬待定。"),
+          el("div", {class:"population-tables"}, populationTable("中國本土 28 個省及自治區", data.population.provinces),
+            populationTable("中國本土 11 個直轄市及聯邦直轄中沙市", data.population.cities)), refButton("§3.6")));
+      }
       const chapterSections = sections.filter((section) => section.chapterId === ch.id);
       page.append(el("section", { class: "section-index" }, el("h2", {}, "本章完整目錄"),
         el("ol", { class: "section-list" }, chapterSections.map((section) =>
@@ -326,7 +342,7 @@
     }
 
     function membersPage(params) {
-      const page = shell("八個構成國", "FEDERAL MEMBERS", "對照各構成國的首都與表列人口，並查看地方制度。中沙市由聯邦直轄，人口歸帳另見待裁定事項。");
+      const page = shell("八個構成國", "FEDERAL MEMBERS", "對照各構成國的首都與表列人口，並查看地方制度。中沙市直屬聯邦，其人口另計於中國本土之外。");
       const sort = params.get("sort") === "population" ? "population" : "";
       page.append(filterBar("構成國排序", "members", "sort", sort, [["", "設定稿順序"], ["population", "依人口排序"]]));
       const table = el("table", { class: "member-table", "aria-label": "構成國首都與人口比較" },
@@ -380,6 +396,9 @@
           add("主節目錄", s.title, chapterLabel(ch.id) + " · " + ch.title, s.ref,
             "#chapter/" + ch.id + "?section=" + encodeURIComponent(s.ref.slice(1)), terms));
       });
+      for (const [name, value] of [...data.population.provinces, ...data.population.cities]) {
+        add("人口估計", name + "人口", value.toLocaleString("zh-Hant-TW") + " 萬人", "§3.6", "#chapter/3?population=" + encodeURIComponent(name), name + " 七普");
+      }
       timeline.forEach((e, i) => add("年表", e.year + " · " + e.label, e.text, e.ref, "#timeline?entry=" + i));
       members.forEach((m, i) => add("構成國", m.name, "首都 " + m.capital + "。表列人口 " + m.population + "。" + m.note,
         m.ref, "#members?entry=" + i));
@@ -471,7 +490,9 @@
       document.title = content ? content.querySelector("h1").textContent + "｜" + homeTitle : homeTitle;
       const sectionId = params.get("section");
       const figureKey = params.get("figure");
+      const populationName = params.get("population");
       const target = (entryId !== null && /^\d+$/.test(entryId) && document.getElementById("entry-" + entryId)) ||
+        (populationName && document.getElementById("population-" + populationName)) ||
         (sectionId && /^\d+(?:\.\d+)+$/.test(sectionId) && document.getElementById("section-" + sectionId)) ||
         (figureKey && figures.some((f) => f.key === figureKey) && document.getElementById("figure-" + figureKey));
       if (target) {

@@ -1,4 +1,4 @@
-// 國家與歷史地名對應《中華民國世界觀設定》Ver. 4 第 114 輪。
+// 國家與歷史地名對應《中華民國世界觀設定》Ver. 4 第 113 輪。
 // anchor 是標籤定位點；歷史政體保留年代，不用現代國界代填其疆域。
 globalThis.AtlasCountryRegister = {
   countries: [
@@ -567,8 +567,8 @@ globalThis.AtlasCountryRegister = {
       note: "以大都定位，原稿比較元、明、清的行政設計，並提及元代在雲南設行省。",
       lon: 116.4, lat: 39.93, anchor: [116.4, 39.93], period: "元代" },
     { id: "H-MING", name: "明", kind: "歷史政體",
-      aliases: ["明朝", "大明"], refs: ["2.3", "2.4", "14.1.1"],
-      note: "以南京明宮遺址定位，北京亦為明都。跨篇線中的朱棣去向依已寫劇情。",
+      aliases: ["明朝", "大明"], refs: ["2.3", "2.4"],
+      note: "以南京明宮遺址定位，北京亦為明都。",
       lon: 118.8, lat: 32.04, anchor: [118.8, 32.04], period: "明代" },
     { id: "H-SM", name: "南明", kind: "歷史政體",
       aliases: ["南明政權"], refs: ["1.5.5"],

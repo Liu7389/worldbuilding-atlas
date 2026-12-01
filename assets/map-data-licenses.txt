@@ -1,6 +1,6 @@
 世界與聯邦行政地圖｜地理資料來源與授權
 
-縣、市與區採《中華民國世界觀設定 Ver4(2)》第三、四章及作者補定的舊市核心、同名縣合併原則。2018 年縣市名錄見 modood / Administrative-divisions-of-China，統計時點為 2018-10-31。
+縣、市與區採《中華民國世界觀設定 Ver. 4 第 113 輪》第三、四章及作者補定的舊市核心、同名縣合併原則。句容區依作者補定命名，句容市保留作舊名。2018 年縣市名錄見 modood / Administrative-divisions-of-China，統計時點為 2018-10-31。
 https://github.com/modood/Administrative-divisions-of-China/tree/31aaa3c31dc767a01f8f5e724c795f02f4540437/dist
 南昌東湖、灣里、新建參照 2016 年 OpenStreetMap 舊行政界及 2019 年市府區劃公告，沿共界對齊圖集底圖。這三區的衍生圖資依 ODbL 1.0 提供，可自 county-detail.js 的 AtlasCountyDetail.features 取得完整座標。
 © OpenStreetMap contributors — https://www.openstreetmap.org/copyright
@@ -20,7 +20,7 @@ https://github.com/CatalogueOfLife/col-gazetteers/tree/b8509399085a9ac298bae20d3
 https://www.openstreetmap.org/copyright
 https://opendatacommons.org/licenses/odbl/1-0/
 
-依《中華民國世界觀設定》Ver. 4 第 114 輪重劃。地形、海岸、河湖及地方行政界經合併、裁分或簡化。架空地名、行政歸屬及待定界線由設定稿決定。
+依《中華民國世界觀設定》Ver. 4 第 113 輪重劃。地形、海岸、河湖及地方行政界經合併、裁分或簡化。架空地名、行政歸屬及待定界線由設定稿決定。
 
 Natural Earth · 1:50m 地理底圖（公有領域）
 https://www.naturalearthdata.com/about/terms-of-use/
@@ -157,3 +157,60 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+第 113 輪縣界重建與精度說明
+
+原六合區沿滁河河道裁分。當塗、和縣依鄉鎮地理參照重建，線位為推定，兩縣的條目說明各自的取界方法。舊統計管理區依縣區舊界、代管沿革與村鎮位置重建。部分來源的年份、河岸外緣或行政邊界精度不同，近似切線與舊屬推論均另作註記。東北各省的重建依據見逐縣條目，宜蘭二城、四城採範圍示意。
+
+OpenStreetMap 衍生界線依 ODbL 1.0 提供。完整裁分座標可在 assets/county-detail.js 中的 AtlasCountyDetail.features 取得，各地段的研究依據列於 AtlasCountyDetail.credits。以現實行政圖查核的鎮屬資料用於重建推定線，公開地圖的虛線與對應面可由同一檔案讀取。
+
+滁河河道：© OpenStreetMap contributors，WaterwayMap；ODbL 1.0
+https://waterwaymap.org/river/%E6%BB%81%E6%B2%B3%20000273694907/
+Open Database License 1.0
+https://opendatacommons.org/licenses/odbl/1-0/
+和縣九鎮治所參照：© OpenStreetMap contributors、Higashimado（2025）
+https://github.com/Higashimado/OSM_Feature_Comprehensiveness_Analysis/blob/main/China_Report_2025/data/feature_comprehensiveness_statistics_Anhui.csv
+當塗南界中段沿姑溪河：© OpenStreetMap contributors，WaterwayMap，ODbL 1.0
+https://waterwaymap.org/river/%E5%A7%91%E6%BA%AA%E6%B2%B3%20000427865562/
+當塗鄉鎮歸屬比對：ChinaGeoJson 鄉鎮參考資料；固定格點查核、自繪近似線
+https://github.com/fitoe/ChinaGeoJson/blob/main/%E8%A1%97%E9%81%93%E7%BA%A7%E6%95%B0%E6%8D%AE/%E5%AE%89%E5%BE%BD%E7%9C%81/%E9%A9%AC%E9%9E%8D%E5%B1%B1%E5%B8%82/%E5%BD%93%E6%B6%82%E5%8E%BF.json
+當塗鄉鎮名錄：2019 年行政區劃（行政區劃網）
+https://www.xzqh.org/show/china/2019/34/340521.html
+得勝河河線：© OpenStreetMap contributors / WaterwayMap（ODbL 1.0）
+https://waterwaymap.org/river/%E5%BE%97%E8%83%9C%E6%B2%B3%20002136034766/
+牛屯河南端參照：© OpenStreetMap contributors / WaterwayMap（ODbL 1.0）
+https://waterwaymap.org/river/%E7%89%9B%E5%B1%AF%E6%B2%B3%20001733570464/
+和縣鄉鎮歸屬定點查核：ChinaGeoJson
+https://github.com/fitoe/ChinaGeoJson/blob/main/%E8%A1%97%E9%81%93%E7%BA%A7%E6%95%B0%E6%8D%AE/%E5%AE%89%E5%BE%BD%E7%9C%81/%E9%A9%AC%E9%9E%8D%E5%B1%B1%E5%B8%82/%E5%92%8C%E5%8E%BF.json
+和縣鄉鎮歸屬定點比對：馬鞍山和縣圖
+https://github.com/zhijie-liang/my-projects/blob/main/public/map/dtsj3/all/340523.json
+和縣行政區劃名錄（2019）
+https://www.xzqh.org/show/china/2019/34/340523.html
+2016 年法定區縣參照：© OpenStreetMap contributors，ODbL 1.0；missinglink 歷史快照。與既有縣域合繪，來源外緣不同處予以銜接。
+https://github.com/missinglink/osm-boundaries/tree/4b9b610f25ec3477683c8a203ed486ecdb8c9f9f
+山西轉型綜改示範區園區說明：陽曲園區位置
+https://zgq.shanxi.gov.cn/zjzzq/tsyq/202303/t20230324_8211329.shtml
+2017 年土地儲備記錄：小店、清徐原有村落的歸屬，頁 27。
+https://pdf.dfcfw.com/pdf/H2_AN201908161344381840_1.pdf#page=28
+鄭州市政府：經開區託管管城回族區及中牟縣之六個街道。
+https://jkq.jiceng.zhengzhou.gov.cn/030004001/7121968.jhtml
+鄭州市中原區人民政府：溝趙、石佛的代管與行政歸屬。
+https://www.zhongyuan.gov.cn/jzqh.jhtml
+2018 年青島紅島、河套原屬城陽及紅島經濟區沿革。
+https://news.qingdaonews.com/qingdao/2018-07/09/content_20175405.htm
+石家莊高新技術產業開發區：2009 年擴區託管裕華區宋營鎮、欒城郄馬鎮。
+https://www.shidz.gov.cn/atm/7/20240328143134314.pdf#page=5
+石家莊市高新區：循環化工園區沿革與丘頭鎮代管範圍。
+https://www.shidz.gov.cn/attachments/1/202404/24/0%E9%87%91%E6%B4%BE%E5%8C%96%E5%B7%A5%E5%BC%82%E8%BE%9B%E9%85%B8%E9%A1%B9%E7%9B%AE%E6%8A%A5%E5%91%8A%E4%B9%A6%E6%8A%A5%E5%AE%A1%E7%89%8820240424140344437.pdf#page=48
+蘇州工業園區志（1994–2005），區域及規劃篇，行政區劃與歷次雙向調整。
+https://www.sipac.gov.cn/szdaglzx/yqfzszgyyqz/202102/ab308ef6c5dd4a028083568751ad9697/files/0151efa5ef5243bca15b2764115a3af2.pdf#page=4
+蘇州市地方志辦公室，行政區劃沿革，2016。
+https://dfzb.suzhou.gov.cn/dfzb/xzqh/201604/05344eff5ddb456eb630865676372e8b.shtml
+蘇州工業園區，歷年行政區劃，2022。
+https://www.sipac.gov.cn/szgyyq/xzqh/202203/85e511b71f664eadbc210b0ee50c57ce.shtml
+蘇州市 2018 年村（社區）資料，核對位置與名錄。
+https://www.suzhou.gov.cn/szdoc/uploadfile/xxgk/gmjjhshfztjxx/sjzy/201803/P020180307587732676010.pdf
+園區社區地名座標參照；以舊鎮、村、社區定位作界線推論。
+https://haiba.cn/yuanqu_898/
+蘇州工業園區檔案管理中心，《跨塘鎮志》。
+https://www.sipac.gov.cn/szdaglzx/yqfzktzz/202102/8f6630c671cc4ad4a6e4e0287f2a3b46.shtml

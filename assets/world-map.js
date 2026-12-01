@@ -25,7 +25,16 @@
   const territories = window.TerritoryRegister || {};
   const provinces = window.ProvinceRegister || [];
   const shapes = [...(window.ProvinceShapes || []), ...(window.MemberShapes || [])];
+  const localAdmin=window.AtlasLocalAdministration || {};
+  const uncertainLines={
+    partial:{line:"#567980",dash:"6 2 1 2",width:1.45,tint:"#d8e4df"},
+    pending:{line:"#865c80",dash:"7 3 1 3",width:1.6,tint:"#e4cadb"},
+    approximate:{line:"#89674e",dash:"4 3",width:1.4,tint:"#e5d9bd"}
+  };
+  const segmentStyles={...uncertainLines,confirmed:{line:"#536e70",width:1.35,dash:null}};
   function boundaryStyle(record,detail=false) {
+    if(record.boundarySegments?.length)return {line:detail?"#738578":"#84876e",dash:null,width:detail?.64:1.12,tint:"#e4dfc6"};
+    if(uncertainLines[record.boundaryStatus])return uncertainLines[record.boundaryStatus];
     const q=String(record.quality || "");
     if(record.referenceOnly)return {line:"#78868d",dash:"2 3",width:.75,tint:"#cdd4d9"};
     if(/待定|待裁|未定/.test(q+" "+(record.parent||"")))
@@ -156,17 +165,18 @@
       const [w,s,e,n]=feature.bbox;
       const anchor=isPoint(coords(feature)) ? coords(feature) : feature.center || [(w+e)/2,(s+n)/2];
       const northeastParent=feature.member==="東北" && window.AtlasNortheastBoundaries?.countyParents?.[feature.adcode];
-      const parent=northeastParent && feature.parent==="東北構成國" ? northeastParent : feature.parent;
-      const province=feature.province || (northeastParent && northeastParent.endsWith("省") ? northeastParent : "");
-      const r=addRecord("detail",{...feature,parent,province,lon:anchor[0],lat:anchor[1],
-        kind:feature.kind || "地方行政區", note:feature.note || "", ref:feature.ref || ""});
+      const evidence=localAdmin.northeastCounties?.[feature.id];
+      const province=evidence?evidence.province || "":feature.province || (northeastParent && northeastParent.endsWith("省") ? northeastParent : "");
+      const parent=feature.parent==="東北構成國" && province?province:feature.parent;
+      const r=addRecord("detail",{...feature,parent,province,provinceEvidence:evidence,lon:anchor[0],lat:anchor[1],
+        kind:feature.kind || "地方行政區", note:evidence?.featureNote || feature.note || "", ref:feature.ref || ""});
       if(r)details.push(r);
     }
   }
   const scopedName=(member,name)=>memberKey(member)+"/"+normal(name);
   const detailNames=new Map();
   for(const r of details)indexValue(detailNames,scopedName(r.member,r.name),r);
-  for(const unit of window.AtlasLocalAdministration?.units || []){
+  for(const unit of localAdmin.units || []){
     const key=scopedName(unit.member,unit.name);
     // A municipal register entry and a polygon can describe the same jurisdiction.
     const existing=divisions.get(key) || (detailNames.get(key)||[]).find(r=>!r.referenceOnly &&
@@ -179,6 +189,11 @@
     }else{
       const r=addRecord("detail",unit);
       if(r?.rings?.length && r.bbox)details.push(r);
+    }
+    if(unit.provinceJurisdiction===false){
+      const marker=cities.find(c=>c.member===unit.member && c.name+"市"===unit.name);
+      if(marker)Object.assign(marker,{parent:unit.parent,province:unit.province,administrativeAffiliation:unit.administrativeAffiliation,
+        authority:unit.authority,provinceJurisdiction:false,governmentName:unit.name+"政府",ref:unit.ref});
     }
   }
   const namedDistricts = [];
@@ -231,6 +246,18 @@
         .map(p => project(p[0],p[1]).map(x=>+x.toFixed(7)).join(" "));
       return points.length ? "M"+points.join("L")+(closed?"Z":"") : "";
     }).join("");
+  }
+  function drawSegments(parent,segments){
+    if(!segments?.length)return null;
+    const group=draw("g",{"pointer-events":"none","aria-label":"部分界線的精度"},parent);
+    for(const segment of segments){
+      const style=segmentStyles[segment.status];
+      if(!style || !Array.isArray(segment.points) || segment.points.length<2)continue;
+      const line=draw("path",{d:pathData([segment.points],false),fill:"none",stroke:style.line,
+        "stroke-width":style.width,"stroke-dasharray":style.dash,"vector-effect":"non-scaling-stroke"},group);
+      if(segment.note)draw("title",{},line,segment.note);
+    }
+    return group;
   }
   function storeRings(r,rings) {
     if(!r || !rings?.length) return;
@@ -358,10 +385,18 @@
     if(!r) return;
     storeRings(r,s.rings);
     r.boundaryNote=[s.quality,s.note].filter(Boolean).join("。");
+    if(s.boundarySegments?.length)r.boundarySegments=s.boundarySegments;
     const style=boundaryStyle(s);
-    shape(clippedGroup(gProvince,provinceGroups,clip),r,d,{fill:divisionColor(s,i),"fill-opacity":.72,"fill-rule":"evenodd",
+    const group=clippedGroup(gProvince,provinceGroups,clip);
+    shape(group,r,d,{fill:divisionColor(s,i),"fill-opacity":.72,"fill-rule":"evenodd",
       stroke:style.line,"stroke-opacity":.87,"stroke-width":style.width,"stroke-dasharray":style.dash});
   });
+  const provinceLineGroups=new Map();
+  const provinceLines=draw("g",{"pointer-events":"none"},gProvince);
+  for(const s of shapes){
+    const clip=clipIds.get(memberKey(s.member || "中國本土"));
+    if(clip && s.boundarySegments?.length)drawSegments(clippedGroup(provinceLines,provinceLineGroups,clip),s.boundarySegments);
+  }
   (geo.lakes || []).forEach(l=>draw("path",{d:pathData(l.rings),fill:"#b7cfcc",stroke:"#9fbab5","stroke-width":.4,"vector-effect":"non-scaling-stroke"},gWater));
   (geo.waterLines || []).forEach(l=>draw("path",{d:pathData(l.lines,false),fill:"none",stroke:"#8dabaf","stroke-width":.85,opacity:.8,"vector-effect":"non-scaling-stroke"},gWater));
 
@@ -384,7 +419,7 @@
       || choices.find(p=>divided.includes(p)) || null;
   }
   function pendingCounty(r){
-    return r.parentPending || (/縣轄市/.test(r.kind||"") && (!r.parent || r.parent===r.province || /待定|待裁|未定|未明/.test(r.parent)));
+    return /縣轄市/.test(r.kind||"") && (r.parentPending || !r.parent || r.parent===r.province || /待定|待裁|未定|未明/.test(r.parent));
   }
   for(const r of directoryRecords){
     if(r.type==="member" || r.type==="federal")continue;
@@ -398,7 +433,7 @@
     }
     if(!parent && r.province && r.province!==r.name)parent=directoryLookup(r,r.province);
     if(!parent && r.type==="districtName")parent=records.find(p=>p.type==="federal" && p.name===r.parent);
-    if(!parent && (["province","region"].includes(r.type) || r.parent && memberKey(r.parent)===memberKey(r.member)))parent=countryRecords.get(memberKey(r.member));
+    if(!parent && (r.parentPending || ["province","region"].includes(r.type) || r.parent && memberKey(r.parent)===memberKey(r.member)))parent=countryRecords.get(memberKey(r.member));
     if(parent){indexValue(adminChildren,parent,r);adminParent.set(r,parent);}
   }
   function ancestry(r){
@@ -413,7 +448,8 @@
       r.parent!==r.name && !pendingCounty(r)?r.parent:null,r.name].filter(Boolean))];
     const prefix=r.address.slice(0,-1).join("");
     const routes=[r.name,r.sourceName,...(r.aliases||[])].filter(Boolean).map(name=>prefix+name);
-    r.phrase=normal([...routes, ...r.address, r.name,r.capital,r.seat,r.kind,r.ref,r.note,r.id,r.sourceName,
+    r.phrase=normal([...routes, ...r.address, r.name,r.mapLabel,r.capital,r.seat,r.kind,r.ref,r.note,r.id,r.sourceName,r.authority,
+      r.quality,r.provinceEvidence && localAdmin.basisNotes?.[r.provinceEvidence.basis],
       ...(r.aliases||[]),...(r.legacyIds||[]),...(r.legacyParents||[])].join(" "));
   }
   const selectedAreas=new Set();
@@ -529,6 +565,9 @@
     }
   }
   const visibleDetail = new Map();
+  const visibleSegments = new Map();
+  const detailLineGroups=new Map();
+  const detailLines=draw("g",{"pointer-events":"none"},gDetail);
   const detailPaths = new Map();
   function drawDetails(box,z) {
     const [x,y,w,h]=box;
@@ -542,7 +581,10 @@
     }):[];
     const keep=new Set(hits);
     for(const [r,element] of visibleDetail) {
-      if(!keep.has(r)){element.remove();visibleDetail.delete(r);}
+      if(!keep.has(r)){
+        element.remove();visibleDetail.delete(r);
+        visibleSegments.get(r)?.remove();visibleSegments.delete(r);
+      }
     }
     for(const r of hits) {
       let element=visibleDetail.get(r);
@@ -553,11 +595,15 @@
         element=draw("path",{d:detailPaths.get(r),"data-key":r.key,class:"area-shape",
           fill:style.tint,"fill-opacity":.017,"fill-rule":"evenodd",stroke:style.line,"stroke-opacity":.72,
           "stroke-width":style.width,"stroke-dasharray":style.dash},clippedGroup(gDetail,detailGroups,clip));
-        draw("title",{},element,[r.parent,r.name].filter(Boolean).join(" · "));
+        draw("title",{},element,[r.parent,r.mapLabel||r.name].filter(Boolean).join(" · "));
+        if(r.boundarySegments?.length){
+          visibleSegments.set(r,drawSegments(clippedGroup(detailLines,detailLineGroups,clip),r.boundarySegments));
+        }
         visibleDetail.set(r,element);
       }
       element.classList.toggle("is-active",r===selected || selectedAreas.has(r));
     }
+    if(visibleSegments.size && gDetail.lastElementChild!==detailLines)gDetail.append(detailLines);
     return hits;
   }
   function zoomLevel(){return Math.log2(mapSize().w/view.width);}
@@ -701,6 +747,9 @@
       pins.push(r===selected?{...e,priority:100}:e);
     });
     const sorted=[...pins].sort((a,b)=>a.priority-b.priority);
+    if(selected?.mapLabel && selected.point && isVisible(selected)){
+      tag(selected.point,selected.mapLabel,{r:selected,color:"#824a32",size:12,bold:true,offsets:[[0,0],[0,-14],[0,14]]});
+    }
     if(enabled.has("detail"))for(const {r,point,xy} of localLabels){
       if((r===selected || z>=(r.labelZoom||8)) && inView(...xy)){
         tag(point,r.name,{r,size:r===selected?13:11.5,bold:r===selected,color:r===selected?"#a04725":"#556a5c",
@@ -813,7 +862,8 @@
         color:r.type==="pending"?"#86506f":r.type==="capital"?"#7d4835":"#425849",offsets:[[7,-4],[7,13],[7,-17],[7,24],[-Math.min(120,label.length*12+7),-4],[-Math.min(120,label.length*12+7),12]]});
     });
     if(z>=9)for(const r of localDetails) {
-      if(z>=(r.labelZoom || 9) || r===selected)tag(r.point,r.name,{r,color:"#637368",size:11,offsets:[[0,0],[0,13]]});
+      if(r===selected && r.mapLabel)continue;
+      if(z>=(r.labelZoom || 9) || r===selected)tag(r.point,r.mapLabel||r.name,{r,color:"#637368",size:11,offsets:[[0,0],[0,13]]});
     }
     if(z>=3 && z<9)areas.forEach(([t,x,y],i)=>{if(i===5&&zoom<3)return;tag([x,y],t,{color:"#638691",size:zoom>5?12:14,offsets:[[0,0],[0,15]]});});
   }
@@ -837,7 +887,7 @@
     annotate(box,unit,z,drawDetails(box,z));
     const name=presets.find(p=>p[0]===currentView)?.[1]||"自訂視域";
     const status = byId("map-status");
-    if(status)status.textContent=(missingData?"部分圖資尚未載入　·　":"")+(selected?selected.name+"　·　":"")+name+"　·　縮放 "+z.toFixed(1);
+    if(status)status.textContent=(missingData?"部分圖資尚未載入　·　":"")+(selected?(selected.mapLabel||selected.name)+"　·　":"")+name+"　·　縮放 "+z.toFixed(1);
     updateScale(unit,z);
     if(mousePoint && !pointers.size)queueHover();
   }
@@ -923,16 +973,35 @@
     const bits=[];
     if(r.member&&r.member!==r.name)bits.push("所屬　"+r.member);
     if(adminTypes.has(r.type) && r.address.length>1)bits.push("地理位置　"+r.address.filter(n=>n!==r.member).join(" → "));
-    if(pendingCounty(r))bits.push("直屬縣　待定");
+    if(r.provinceJurisdiction===false){
+      bits.push("上級（所屬省）　"+r.province,"隸屬位階　"+r.administrativeAffiliation,"權限　"+r.authority,
+        "省級職權　由"+(r.governmentName||r.name+"政府")+"自行行使，省政府不行使管轄權");
+    }else if(r.provinceEvidence && !r.province)bits.push("所屬省　待作者確認");
+    else if(pendingCounty(r))bits.push("直屬縣　待定");
+    else if(r.parentPending)bits.push("上級　待作者確認");
     else if(r.parent && r.parent!==r.member && r.parent!==r.name && !r.referenceOnly)bits.push("上級　"+r.parent);
+    if(r.seatOf)bits.push("省會　"+r.seatOf);
     if(r.period)bits.push("年代　"+r.period);
     if(r.capital)bits.push("首都　"+r.capital);
     if(r.seat)bits.push("治所　"+r.seat);
     if(bits.length)node("p",{class:"info-affiliation"},panel,bits.join("　／　"));
     if(r.note)node("p",{},panel,clampNote(r.note));
+    if(r.districtNames?.length)node("p",{},panel,"全市 "+r.districtNames.length+" 區　"+r.districtNames.join("、"));
+    if(r.provinceEvidence){
+      const e=r.provinceEvidence;
+      node("p",{class:"info-boundary"},panel,[localAdmin.basisNotes?.[e.basis],e.note].filter(Boolean).join(""));
+      const links=node("div",{class:"info-links"},panel);
+      for(const key of e.sources||["gazette"]){
+        const source=localAdmin.sources?.[key];
+        if(source)node("a",{class:"info-link",href:source.url,target:"_blank",rel:"noopener noreferrer"},links,source.label+" ↗");
+      }
+    }
     if(r.referenceOnly)node("p",{class:"info-boundary"},panel,"現實地方行政參照。此圖形供地理對照，設定轄區請依行政名錄。");
     if(r.sourceName && normal(r.sourceName)!==normal(r.name))node("p",{},panel,"圖資原名　"+r.sourceName);
     if(r.quality && r.type==="detail")node("p",{class:"info-boundary"},panel,r.quality);
+    for(const note of new Set((r.boundarySegments||[]).map(segment=>segment.note).filter(Boolean))){
+      node("p",{class:"info-boundary"},panel,note);
+    }
     if(r.type==="countryAdmin"){
       if(r.quality)node("p",{class:"info-boundary"},panel,r.quality);
       if(korea){
@@ -995,9 +1064,10 @@
       node("option",{value:""},box,"請選擇");
       const groups=new Map();
       for(const unit of choices){
-        const group=unit.referenceOnly?"現實地理參照":pendingCounty(unit)?"所屬縣待定":null;
+        const group=unit.referenceOnly?"現實地理參照":pendingCounty(unit)?"所屬縣待定":
+          unit.parentPending || unit.provinceEvidence && !unit.province?"省屬待作者確認":null;
         if(group && !groups.has(group))groups.set(group,node("optgroup",{label:group},box));
-        const title=unit.kind==="特別市" && !unit.name.endsWith("特別市")?unit.name+"（特別市）":unit.name;
+        const title=unit.provinceJurisdiction===false?unit.name+"（特別市）":unit.mapLabel||unit.name;
         node("option",{value:unit.key},group?groups.get(group):box,title);
       }
       box.addEventListener("change",()=>{

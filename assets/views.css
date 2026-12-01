@@ -303,3 +303,17 @@
 @media (prefers-reduced-motion: reduce) {
   .atlas-page .chapter-card { transition: none; }
 }
+
+.atlas-page .population-tables {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+}
+.atlas-page .population-tables .member-table { width: 100%; min-width: 0; table-layout: fixed; }
+.population-tables caption { text-align: left; padding-block: 12px; font-weight: 700; }
+.population-tables :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.population-tables tr.is-target > * { background: #e4edda; }
+@media (max-width: 630px) {
+  .atlas-page .population-tables { grid-template-columns: minmax(0, 1fr); }
+}
