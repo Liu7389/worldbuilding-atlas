@@ -1012,6 +1012,11 @@
     }
     if(!r.point)return null;
     const [lon,lat]=r.point;
+    // A district represented by a place marker should open at town scale.
+    // Keep the documented boundary or focus extent when either is available.
+    if (r.type === "detail" && r.id?.startsWith("district-")) {
+      return sizeBounds([lon - .07, lat - .045, lon + .07, lat + .045], 1.18);
+    }
     const localRange = r.type==="pending" || r.type==="island";
     const delta = localRange ? .48 : r.type==="member" ? 1.2 : r.type==="capital" ? .32 : 1.4;
     return sizeBounds([lon-delta,lat-delta*.58,lon+delta,lat+delta*.58],1.18);
