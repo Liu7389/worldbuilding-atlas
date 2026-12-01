@@ -230,6 +230,9 @@
   `);
   const sea = draw("rect",{fill:"#c5dce1","pointer-events":"all"},root);
   const gLand = draw("g",{"aria-label":"地理底圖","data-export-basemap":""},root);
+  const relief=draw("image",{x:0,y:0,width:256,height:256,preserveAspectRatio:"none",
+    "data-terrain-overview":"","pointer-events":"none","aria-label":"全球地勢與海底地形"},root);
+  relief.style.display="none";
   const gTiles=draw("g",{"data-osm-tiles":"","pointer-events":"none","aria-hidden":"true"},root);
   const gCountries=draw("g",{"data-country-overlay":"","aria-label":"設定中的國家"},root);
   const gKorea=draw("g",{"data-korea-admin":"","aria-label":"大韓民國一級行政區"},root);
@@ -239,6 +242,8 @@
   const gProvince = draw("g",{"data-province-overlay":"","aria-label":"省域示意"},root);
   const gDetail=draw("g",{"aria-label":"縣市與鄉鎮細界"},root);
   const gWater = draw("g",{"pointer-events":"none"},root);
+  const routeOverview=draw("g",{"data-transport-overview":"","pointer-events":"none","aria-label":"主要交通路網概覽"},root);
+  const routeDetails=draw("g",{"data-transport-lines":"","pointer-events":"none","aria-label":"交通細圖"},root);
   const gMemberLine = draw("g",{"pointer-events":"none"},root);
   const gTreaties = draw("g",{"pointer-events":"none","aria-label":"藏南推定國界"},root);
   const gGrid = draw("g",{"pointer-events":"none"},root);
@@ -625,7 +630,22 @@
   function boundedWidth(width){return bound(width,mapSize().w/2**19,WORLD*1.14);}
   function basemap(){return basemapOverride || (currentView!=="tsangpo" && zoomLevel()>=10?"osm":"atlas");}
   const tileImages=new Map();
-  let tileTimer=0, tileSignature="", tileLoaded=0, streetPaint=false;
+  const basemapNames=["atlas","osm","terrain","transport"];
+  let tileTimer=0, tileSignature="", currentBasemap="", translucent=false;
+  let routeStatus="", detailedRoutes=false;
+  let overviewState="idle", routeFailures=0;
+  function loadRouteOverview() {
+    if(window.AtlasTransportOverview || overviewState!=="idle")return;
+    overviewState="loading";
+    const script=document.createElement("script");
+    script.src=byId("transport-overview-source").content;
+    script.onload=script.onerror=()=>{
+      overviewState=window.AtlasTransportOverview?"ready":"error";
+      script.remove();
+      if(currentBasemap==="transport" && basemap()==="transport")requestDraw();
+    };
+    document.head.append(script);
+  }
   const overlayStyles=[
     [gCountries,.07,.65], [gKorea,.12,.8], [gMember,.085,.68], [gProvince,.14,.72]
   ];
@@ -635,38 +655,86 @@
   }
   function tileStatus() {
     const values=[...tileImages.values()];
-    tileLoaded=values.filter(i=>i.dataset.state==="ready").length;
-    const failed=values.filter(i=>i.dataset.state==="error").length;
+    const loaded=values.some(i=>i.dataset.state==="ready");
+    const failed=values.some(i=>i.dataset.state==="error");
     const status=byId("map-tiles-status");
     if(status){
-      status.hidden=!failed && (basemap()!=="osm" || !values.length || tileLoaded>0);
-      status.textContent=failed?"部分街道圖磚無法載入，缺圖處顯示向量底圖":"載入街道圖…";
-    }
-    const hasStreets=tileLoaded>0;
-    if(hasStreets!==streetPaint) {
-      streetPaint=hasStreets;
-      for(const [group,fill,stroke] of overlayStyles)for(const el of group.querySelectorAll(".area-shape")) {
-        el.setAttribute("fill-opacity",hasStreets?fill:el.dataset.vectorFillOpacity);
-        el.setAttribute("stroke-opacity",hasStreets?stroke:el.dataset.vectorStrokeOpacity);
+      let message="";
+      if(currentBasemap==="transport"){
+        if(routeFailures && window.AtlasTransportOverview)message="部分交通細圖無法載入，缺圖處顯示幹線概覽。";
+        else if(!window.AtlasTransportOverview && (!detailedRoutes || routeFailures))message=overviewState==="error"?"幹線概覽無法載入，請再點一次交通圖重試。":"正在載入交通幹線概覽…";
+        else message=routeStatus;
       }
-      gWater.setAttribute("opacity",hasStreets?".2":"1");
+      else if(failed)message=currentBasemap==="terrain"?"部分地形細圖無法載入，缺圖處顯示全球地形。":"部分街道圖磚無法載入，缺圖處顯示向量底圖。";
+      else if(values.length && !loaded)message=currentBasemap==="terrain"?"載入地形細圖…":"載入街道圖…";
+      if(status.textContent!==message)status.textContent=message;
+      status.hidden=!message;
+    }
+    const soften=currentBasemap==="terrain" || currentBasemap==="transport" || (currentBasemap==="osm" && loaded);
+    if(soften!==translucent) {
+      translucent=soften;
+      for(const [group,fill,stroke] of overlayStyles)for(const el of group.querySelectorAll(".area-shape")) {
+        el.setAttribute("fill-opacity",soften?fill:el.dataset.vectorFillOpacity);
+        el.setAttribute("stroke-opacity",soften?stroke:el.dataset.vectorStrokeOpacity);
+      }
+      gWater.setAttribute("opacity",soften?".2":"1");
     }
   }
+  function clearTiles(){
+    clearTimeout(tileTimer);tileSignature="";
+    gTiles.replaceChildren();tileImages.clear();
+  }
+  function updateRouteStatus(message,stats){
+    if(currentBasemap!=="transport" || !detailedRoutes)return;
+    routeOverview.style.display=stats.loadedTiles && stats.loadedTiles===stats.visibleTiles?"none":"";
+    routeStatus=message;
+    routeFailures=stats.failedTiles;
+    tileStatus();
+  }
   function requestTiles(box,z) {
-    const show=basemap()==="osm";
-    for(const button of document.querySelectorAll("[data-basemap]"))
-      button.setAttribute("aria-pressed",String(button.dataset.basemap===basemap()));
-    if(!show) {
-      clearTimeout(tileTimer);tileSignature="";
-      if(tileImages.size){gTiles.replaceChildren();tileImages.clear();}
-      tileStatus();return;
+    const mode=basemap();
+    if(mode!==currentBasemap){
+      clearTiles();
+      if(currentBasemap==="transport"){
+        window.AtlasTransport?.clear(routeDetails);
+        detailedRoutes=false;routeStatus="";routeFailures=0;
+        if(overviewState==="error")overviewState="idle";
+      }
+      currentBasemap=mode;
+      for(const button of document.querySelectorAll("[data-basemap]"))
+        button.setAttribute("aria-pressed",String(button.dataset.basemap===mode));
+      for(const credit of document.querySelectorAll("[data-credits-for]"))credit.hidden=credit.dataset.creditsFor!==mode;
+      for(const [id,on] of [["transport-legend","transport"],["terrain-legend","terrain"]]){
+        const legend=byId(id);if(legend)legend.hidden=mode!==on;
+      }
+      if(mode==="terrain" && !relief.hasAttribute("href"))relief.setAttribute("href","./assets/terrain-overview.webp");
+      relief.style.display=mode==="terrain"?"":"none";
+      routeOverview.style.display=routeDetails.style.display=mode==="transport"?"":"none";
+      tileStatus();
     }
-    const level=bound(Math.round(z),0,19);
+    if(mode==="transport"){
+      loadRouteOverview();
+      window.AtlasTransportOverview?.render(routeOverview,box,z);
+      if(z>=6 && window.AtlasTransport){
+        detailedRoutes=true;window.AtlasTransport.render(routeDetails,box,z,updateRouteStatus);
+      }else{
+        if(detailedRoutes)window.AtlasTransport.clear(routeDetails);
+        detailedRoutes=false;routeOverview.style.display="";
+        routeStatus="";routeFailures=0;tileStatus();
+      }
+      return;
+    }
+    if(mode==="atlas")return;
+    if(mode==="terrain" && z<5){
+      if(tileSignature){clearTiles();tileStatus();}
+      return;
+    }
+    const level=bound(Math.round(z),0,mode==="terrain"?17:19);
     const count=2**level, span=WORLD/count;
     const [x,y,w,h]=box;
     const left=Math.max(0,Math.floor(x/span)), right=Math.min(count-1,Math.ceil((x+w)/span)-1);
     const top=Math.max(0,Math.floor(y/span)), bottom=Math.min(count-1,Math.ceil((y+h)/span)-1);
-    const signature=[level,left,right,top,bottom].join(":");
+    const signature=[mode,level,left,right,top,bottom].join(":");
     if(signature===tileSignature)return;
     tileSignature=signature;clearTimeout(tileTimer);
     tileTimer=setTimeout(()=>{
@@ -681,7 +749,8 @@
         img.addEventListener("load",()=>{img.dataset.state="ready";tileStatus();});
         img.addEventListener("error",()=>{img.dataset.state="error";img.style.display="none";tileStatus();});
         tileImages.set(key,img);
-        img.setAttribute("href","https://tile.openstreetmap.org/"+key+".png");
+        const host=mode==="terrain"?"https://tile.opentopomap.org/":"https://tile.openstreetmap.org/";
+        img.setAttribute("href",host+key+".png");
       }
       for(const [key,img] of tileImages) {
         if(!next.has(key)){img.remove();tileImages.delete(key);}
@@ -960,6 +1029,8 @@
   }
   function writeLink(params) {
     const url=new URL(location.href);
+    if(basemapOverride)params.set("basemap",basemapOverride);
+    else params.delete("basemap");
     url.hash=params.toString();
     if(url.href!==location.href)history.replaceState(null,"",url);
   }
@@ -1235,8 +1306,12 @@
     b.addEventListener("click",()=>select(r,{focus:true}));
   }
   document.querySelectorAll("[data-basemap]").forEach(b=>b.addEventListener("click",()=>{
-    if(!["atlas","osm"].includes(b.dataset.basemap))return;
-    basemapOverride=b.dataset.basemap;requestDraw();
+    if(!basemapNames.includes(b.dataset.basemap))return;
+    if(b.dataset.basemap==="transport" && overviewState==="error")overviewState="idle";
+    basemapOverride=b.dataset.basemap;
+    const params=new URLSearchParams(location.hash.slice(1));
+    if(!params.has("place") && !params.has("id") && !params.has("view"))params.set("view",currentView);
+    writeLink(params);requestDraw();
   }));
   const credits=byId("map-credits");
   const creditEntries=[...(globe.credits || []),...(geo.credits || []),...(window.MemberShapeCredits || []),...(window.ProvinceShapeCredits || []),...(window.AtlasNortheastBoundaries?.credits || []),...(window.AtlasCountyDetail?.credits || []),...(window.AtlasMemberDetail?.credits || []),...(window.AtlasInlandDetail?.credits || [])];
@@ -1358,6 +1433,7 @@
   });
   function applyLink() {
     const params=new URLSearchParams(location.hash.slice(1));
+    basemapOverride=basemapNames.includes(params.get("basemap"))?params.get("basemap"):null;
     setPreset(params.get("view") || "all",false);
     const place=normal(params.get("place")), id=params.get("id");
     if(!place && !id)return;
@@ -1379,7 +1455,7 @@
     if(matches.length===1)select(matches[0],{focus:true,share:false});
   }
   window.addEventListener("hashchange",()=>{
-    if(!location.hash || /^#(?:place|view|id)=/.test(location.hash))applyLink();
+    if(!location.hash || /^#(?:place|view|id|basemap)=/.test(location.hash))applyLink();
   });
   window.AtlasWorldMap={getView:()=>lastView && {...lastView,center:[...lastView.center]}};
   // Export clones the SVG. Commit an in-flight camera move before it reads the SVG and scale.

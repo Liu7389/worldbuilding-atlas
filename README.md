@@ -6,6 +6,8 @@
 
 在世界圖可查設定提及的國家。選取地名可查看 2033 年的行政歸屬、改制理由及原稿節號。聯邦圖可逐級放大到各省、直轄市與地方行政界，或切換 OpenStreetMap 查看現實道路與聚落。比例尺依畫面中心的緯度與縮放層級換算。
 
+以地形圖對照天山山脊與省界，或切換交通圖查看臺灣西部的公路與鐵路。全球概覽分別採用 NOAA 的高程網格與 Natural Earth 的主要道路、鐵路。臺灣鐵路另採交通部 TDX 的臺鐵與高鐵軌道線形。放大後可連網查看更細的現實地形與路網，架空改動另見設定章節。[西域省地形圖](https://liu7389.github.io/worldbuilding-atlas/map.html#place=西域省&kind=region&in=新疆&basemap=terrain) · [臺灣交通圖](https://liu7389.github.io/worldbuilding-atlas/map.html#view=taiwan&basemap=transport)
+
 [西域省](https://liu7389.github.io/worldbuilding-atlas/map.html#place=西域省&kind=region&in=新疆)與準噶爾省以天山主脊為界，南麓歸西域、北麓歸準噶爾，迪化七區獨立顯示。[韓國全境](https://liu7389.github.io/worldbuilding-atlas/map.html#view=korea)可查開城首都及南北共 30 個一級行政區的參照界。各地點資料列明設定依據與參照範圍。
 
 設定已寫明改隸時，地圖依公開地理資料合併或分割相應單位。部分新設行政區只有名稱與所在地，地圖使用聚落、歷史界或局部參照，詳情列在該地條目。[地理資料與授權](https://liu7389.github.io/worldbuilding-atlas/assets/map-data-licenses.txt)

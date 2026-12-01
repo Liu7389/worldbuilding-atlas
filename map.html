@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#173e35">
-<meta name="description" content="探索 2033 年架空世界的國家、聯邦構成國、改組省域與離島。在行政設定圖和 OpenStreetMap 街道底圖之間切換，透過地名追溯設定章節。">
+<meta name="description" content="探索 2033 年架空世界的國家、聯邦構成國、改組省域與離島。以街道、地形或交通底圖對照設定中的行政界線，透過地名查閱對應章節。">
 <title>世界與聯邦行政地圖｜中華民國世界觀圖誌</title>
 <link rel="icon" href="./assets/compass.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./assets/styles.css?v=c01b6ccc5d">
-<link rel="stylesheet" href="./assets/full-map.css?v=885d2908fa">
+<link rel="stylesheet" href="./assets/full-map.css?v=28b5c37630">
 <script defer src="./assets/atlas-geography.js?v=73f7191425"></script>
 <script defer src="./assets/province-shapes.js?v=ab8b229354"></script>
 <script defer src="./assets/member-shapes.js?v=e3aea2ed45"></script>
@@ -27,8 +27,10 @@
 <script defer src="./assets/city-authorities.js?v=6cae144bc2"></script>
 <script defer src="./assets/township-borders.js?v=51754dfbff"></script>
 <script defer src="./assets/city-districts.js?v=f491acc757"></script>
-<script defer src="./assets/world-map.js?v=b58da98dda"></script>
-<script defer src="./assets/map-export.js?v=afd2bc491a"></script>
+<meta id="transport-overview-source" name="atlas-transport-overview" content="./assets/transport-overview.js?v=ca97216087">
+<script defer src="./assets/transport-map.js?v=d047eb25f3"></script>
+<script defer src="./assets/world-map.js?v=c774ecdbe2"></script>
+<script defer src="./assets/map-export.js?v=600ef67421"></script>
 </head>
 <body class="atlas-map-page">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -74,7 +76,10 @@
         <div class="canvas-box">
           <svg id="map-canvas" tabindex="0" aria-label="世界與聯邦互動地圖，可使用方向鍵平移與加減鍵縮放"></svg>
           <div id="map-basemap" class="basemap-switch" role="group" aria-label="切換底圖">
-            <button type="button" data-basemap="atlas" aria-pressed="true">設定圖</button><button type="button" data-basemap="osm" aria-pressed="false">街道底圖</button>
+            <button type="button" data-basemap="atlas" aria-pressed="true">設定圖</button>
+            <button type="button" data-basemap="osm" aria-pressed="false">街道底圖</button>
+            <button type="button" data-basemap="terrain" aria-pressed="false">地形圖</button>
+            <button type="button" data-basemap="transport" aria-pressed="false">交通圖</button>
           </div>
           <div class="map-navigation">
             <div class="north-arrow" aria-label="上方為北"><b aria-hidden="true">N</b><i aria-hidden="true"></i></div>
@@ -85,15 +90,25 @@
             </div>
           </div>
           <div class="canvas-baseline">
+            <p id="map-tiles-status" role="status" hidden></p>
             <div id="map-scale" aria-label="依視圖中央緯度換算的比例尺"></div>
-            <div class="tile-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></div>
+            <div class="tile-attribution" aria-label="底圖來源">
+              <span data-credits-for="terrain" hidden><a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model">NOAA ETOPO1</a> · SRTM / Sonny · <a href="https://opentopomap.org/about">© OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>) · </span>
+              <span data-credits-for="transport" hidden><a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://tdx.transportdata.tw/">交通部 TDX</a> · <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">© OpenMapTiles</a> · </span>
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+            </div>
           </div>
-          <p id="map-tiles-status" role="status" hidden></p>
         </div>
 
         <div class="map-meta">
           <div id="map-status" role="status">正在載入地圖…</div>
           <div class="projection-name"><abbr title="Web Mercator 投影">EPSG:3857</abbr></div>
+        </div>
+        <div id="transport-legend" class="transport-legend" aria-label="交通圖例" hidden>
+          <strong>現實路網</strong>
+          <span><i class="transport-expressway" aria-hidden="true"></i>高速與快速幹道</span>
+          <span><i class="transport-road" aria-hidden="true"></i>主要道路</span>
+          <span><i class="transport-rail" aria-hidden="true"></i>鐵路</span>
         </div>
         <div class="map-key"><h2>構成國圖例</h2><div id="map-legend" aria-label="構成國色票"></div></div>
         <div id="map-symbol-key" class="map-symbol-key" aria-label="圖面符號">
@@ -127,7 +142,8 @@
   <details class="draw-notes">
     <summary><svg class="icon" aria-hidden="true"><use href="#ico-note"/></svg>讀圖方法、界線精度與來源</summary>
     <div class="notes-grid">
-      <div><h2>設定圖與街道底圖</h2><p>設定圖顯示故事開篇時的行政歸屬。街道底圖提供現實道路、聚落、海岸與地名的位置參照。比例尺隨縮放與視圖中央的緯度換算。</p>
+      <div><h2>底圖與行政界線</h2><p>設定圖顯示 2033 年的行政歸屬，街道底圖可查現實聚落與地名。切換地形圖可對照山脈、盆地與省界，交通圖則以不同線型標出公路與鐵路。切換時會保留視野，圖面比例尺依中心緯度換算。</p>
+        <p>地形與交通底圖採用現實地理資料。地形概覽依 NOAA 高程資料繪製，交通概覽顯示 Natural Earth 收錄的主要道路與鐵路，臺灣另採交通部 TDX 的臺鐵與高鐵軌道線形。放大時可連網查看較細的地形與路網。臺灣擴大的平原、故事中延伸的國道與鐵路等改動，請對照設定章節。</p>
         <p>依 Ver. 4 第 120 輪第三、四章，省直管各縣，設市及下轄區依設定列名。已撤地級市的舊市核心合為一縣，遇有既存同名縣則併入。搜尋舊區名可找到改制後的轄區。</p>
         <p>細實線標示現實行政界或原稿指定的河界，例如南京江北區沿滁河的邊界。當塗、和縣的新分界以虛線標出。點選兩側可分別查看已定歸屬、推定界線的依據，以及待作者確認的歸屬。其他概略界使用短虛線，已知片段使用點劃線，待裁定界線使用紫色長短線。</p></div>
       <div><h2>回查設定章節</h2><p>南京周邊的分縣、哈桑條約、藏南與蔥嶺的細界，以及臺灣和舟山擴張後的海岸，可從對應地名查閱原稿依據。</p>
@@ -136,7 +152,7 @@
         <p>紙本圖集可分開下載。<a href="./downloads/federal-atlas.pdf?v=5c9071e421" download>第 113 輪 A3 全圖集</a>收錄世界與聯邦全圖，<a href="./downloads/federal-atlas-round120.pdf?v=1d2a8ca1ee" download>第 120 輪 A3 增補</a>收錄川渝湘、沅澧重劃與十三市擬設區。</p>
         <div class="note-links"><a href="./index.html#chapter/3">行政區劃 §3</a><a href="./index.html#chapter/4">省級改組 §4</a><a href="./index.html#chapter/5">領土狀態 §5</a><a href="./index.html#chapter/13">臺灣 §13</a></div></div>
     </div>
-    <div id="map-credits"></div><a class="license-link" href="./assets/map-data-licenses.txt?v=9590fadecc">完整來源與授權條款 ↗</a>
+    <div id="map-credits"></div><a class="license-link" href="./assets/map-data-licenses.txt?v=dfbe756196">完整來源與授權條款 ↗</a>
   </details>
   <noscript><p>互動地圖需開啟 JavaScript，亦可使用頁首的 A3 圖集。</p></noscript>
 </main>

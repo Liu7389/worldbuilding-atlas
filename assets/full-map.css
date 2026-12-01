@@ -70,13 +70,13 @@
 .map-tools button:last-child { border-bottom:0; }
 .map-tools button:hover { background:#e8ecdd; }
 .map-tools svg { width:17px; height:17px; }
-.canvas-baseline { position:absolute; inset:auto 0 0; padding:0 0 0 12px; display:flex; align-items:flex-end; justify-content:space-between; gap:12px; pointer-events:none; }
-#map-scale { display:flex; flex-direction:column; align-items:flex-start; gap:2px; max-width:47%; margin-bottom:8px; padding:2px 6px 3px; background:#fffdf1d9; color:#253c30; font:700 10px/1.2 var(--sans); font-variant-numeric:tabular-nums; }
+.canvas-baseline { position:absolute; inset:auto 0 0; padding-left:12px; display:grid; grid-template-columns:auto minmax(0,1fr); align-items:end; gap:3px 12px; pointer-events:none; }
+#map-scale { display:flex; flex-direction:column; align-items:flex-start; gap:2px; grid-column:1; justify-self:start; margin-bottom:8px; padding:2px 6px 3px; background:#fffdf1d9; color:#253c30; font:700 10px/1.2 var(--sans); font-variant-numeric:tabular-nums; }
 #map-scale:empty { display:none; }
 .scale-line { display:block; box-sizing:border-box; max-width:100%; height:5px; border:1px solid #334e3c; border-top:0; }
-.tile-attribution { background:#fffef3ed; color:#243f35; font:500 11px/1.35 var(--sans); padding:2px 6px; text-align:right; pointer-events:auto; }
+.tile-attribution { grid-column:2; justify-self:end; background:#fffef3ed; color:#243f35; font:500 11px/1.35 var(--sans); padding:2px 6px; text-align:right; pointer-events:auto; }
 .tile-attribution a:hover { text-decoration:underline; }
-#map-tiles-status { position:absolute; bottom:35px; left:12px; max-width:calc(100% - 28px); margin:0; padding:4px 8px; background:#fff9e7f5; border:1px solid #c7b685; border-radius:3px; color:#634b33; font:500 11px/1.5 var(--sans); }
+#map-tiles-status { grid-column:1/-1; justify-self:start; margin:0 8px 0 0; padding:4px 8px; background:#fff9e7f5; border:1px solid #c7b685; border-radius:3px; color:#634b33; font:500 11px/1.5 var(--sans); }
 
 .map-meta { min-height:27px; justify-content:space-between; gap:12px; padding:4px 14px; border-top:1px solid #aebca9; border-bottom:1px solid #d4d9c9; background:#e6ebdf; color:#455d4b; font:600 11px/1.5 var(--sans); }
 #map-status { min-width:0; }
@@ -97,6 +97,12 @@
 .map-symbol-key .key-capital { border:1px solid #923e2a; background:radial-gradient(circle,#a24e36 35%,transparent 38%); border-radius:50%; }
 .map-symbol-key .key-island { color:#43766f; width:0; height:0; border:5px solid transparent; border-top:0; border-bottom:9px solid currentColor; }
 .map-symbol-key .key-pending { width:7px; height:7px; border:1px solid #8d5278; background:#ead9e2; transform:rotate(45deg); }
+.transport-legend:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:5px 14px; padding:8px 14px; border-bottom:1px solid #d5d8c8; background:#f8f8ee; color:#425646; font:550 12px/1.4 var(--sans); }
+.transport-legend span { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.transport-legend i { display:inline-block; width:20px; }
+.transport-expressway { height:3px; background:#b65d23; }
+.transport-road { height:2px; background:#b18443; }
+.transport-rail { height:4px; border-block:1px solid #663a70; background:repeating-linear-gradient(90deg,#663a70 0 4px,#fff 4px 8px); }
 
 .map-sidebar { background:#faf9f1; min-width:0; border-left:1px solid #aebaa8; contain:size; overflow:auto; scrollbar-width:thin; scrollbar-color:#b5beab transparent; }
 .map-aside-card,.side-disclosure { padding:14px 16px; border-bottom:1px solid var(--map-rule); }
@@ -188,7 +194,7 @@
   .map-preset { font-size:11px!important; padding:5px 6px; }
   .atlas-layout { display:block; }
   .canvas-box { height:clamp(315px,53dvh,565px); }
-  .basemap-switch { left:8px; top:8px; padding:2px; }
+  .basemap-switch { left:8px; top:8px; padding:2px; max-width:calc(100% - 60px); }
   .basemap-switch button { padding:5px 8px; font-size:11px; }
   .map-navigation { right:8px; top:8px; gap:6px; }
   .map-tools button { width:34px; height:35px; }
@@ -197,6 +203,7 @@
   #map-scale { margin-bottom:4px; }
   .tile-attribution { font-size:10px; }
   .map-meta { padding:3px 8px; font-size:10px; }
+  .transport-legend:not([hidden]) { padding:6px 8px; gap:4px 9px; font-size:10px; }
   .map-key { gap:8px; padding:7px 8px; }
   .map-symbol-key { padding:0 8px 6px; gap:3px 9px; font-size:10px; }
   .map-key h2,#map-legend button { font-size:11px; }
